@@ -11,8 +11,8 @@ android {
         applicationId = "in.eksur.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.1.2-spike"
+        versionCode = 4
+        versionName = "0.1.3-spike"
     }
 
     buildTypes {

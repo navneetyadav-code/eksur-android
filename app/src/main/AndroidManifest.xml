@@ -30,8 +30,17 @@
             android:foregroundServiceType="mediaPlayback">
             <intent-filter>
                 <action android:name="androidx.media3.session.MediaSessionService" />
-                <action android:name="android.media.session.MediaButtonReceiver" />
             </intent-filter>
         </service>
+
+        <!-- Required for playback resumption: lets the system wake the
+             service from Quick Settings / Bluetooth play after kill. -->
+        <receiver
+            android:name="androidx.media3.session.MediaButtonReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

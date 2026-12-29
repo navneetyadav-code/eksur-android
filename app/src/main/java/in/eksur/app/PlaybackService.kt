@@ -3,6 +3,8 @@ package `in`.eksur.app
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
+import java.io.ByteArrayOutputStream
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -148,9 +150,20 @@ class PlaybackService : MediaSessionService() {
                     .setTitle(title)
                     .setArtist(artist)
                     .setAlbumTitle("EkSur")
+                    .setArtworkData(artworkBytes(), MediaMetadata.PICTURE_TYPE_FRONT_COVER)
                     .build()
             )
             .build()
+
+    private val artwork: ByteArray by lazy {
+        val bitmap = BitmapFactory.decodeResource(resources, R.drawable.ic_launcher_foreground)
+        ByteArrayOutputStream().use { out ->
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
+            out.toByteArray()
+        }
+    }
+
+    private fun artworkBytes(): ByteArray = artwork
 
     companion object {
         private const val PREFS = "eksur_playback"
