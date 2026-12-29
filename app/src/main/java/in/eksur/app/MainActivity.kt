@@ -88,7 +88,7 @@ class MainActivity : Activity() {
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v0.4.1-stage5", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v0.4.2-stage5", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
     }
 
@@ -226,7 +226,7 @@ class MainActivity : Activity() {
             setOnClickListener { likeCurrent() }
         })
         root.addView(controls)
-        root.addView(label("v0.4.1-stage5", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v0.4.2-stage5", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
 
         loadSongs("trending hindi songs")
