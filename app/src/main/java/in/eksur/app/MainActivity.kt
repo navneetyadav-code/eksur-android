@@ -10,7 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
+import android.widget.BaseAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -100,7 +100,7 @@ class MainActivity : Activity() {
         }
         controls.addView(playPause)
         root.addView(controls)
-        root.addView(label("v0.3.0-stage4", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v0.3.1-stage4", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
 
         loadSongs("trending hindi songs")
@@ -125,10 +125,14 @@ class MainActivity : Activity() {
         }
     }
 
-    private inner class SongAdapter(private val items: List<Song>) :
-        ArrayAdapter<Song>(this, android.R.layout.simple_list_item_2, items) {
+    private inner class SongAdapter(private val items: List<Song>) : BaseAdapter() {
+        override fun getCount() = items.size
+        override fun getItem(position: Int) = items[position]
+        override fun getItemId(position: Int) = position.toLong()
         override fun getView(position: Int, convertView: android.view.View?, parent: ViewGroup): android.view.View {
-            val view = super.getView(position, convertView, parent)
+            val view = convertView ?: layoutInflater.inflate(
+                android.R.layout.simple_list_item_2, parent, false
+            )
             val song = items[position]
             view.findViewById<TextView>(android.R.id.text1).apply {
                 text = song.title
