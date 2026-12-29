@@ -41,6 +41,27 @@ class ApiClient(context: Context) {
         return false
     }
 
+    /** Email/password login; stores the bearer token like guest login. */
+    fun loginEmail(email: String, password: String): Boolean {
+        val conn = open("/api/auth/sign-in/email", "POST")
+        conn.setRequestProperty("Content-Type", "application/json")
+        conn.doOutput = true
+        val payload = JSONObject().put("email", email).put("password", password).toString()
+        conn.outputStream.use { it.write(payload.toByteArray()) }
+        val issued = conn.headerFields.entries
+            .firstOrNull { it.key?.equals("set-auth-token", true) == true }
+            ?.value?.firstOrNull()
+        runCatching { conn.inputStream.bufferedReader().readText() }
+        if (issued != null && conn.responseCode in 200..299) {
+            prefs.edit().putString("bearer_token", issued)
+                .putString("account_email", email).apply()
+            return true
+        }
+        return false
+    }
+
+    fun accountEmail(): String? = prefs.getString("account_email", null)
+
     fun search(query: String): List<Song> {
         val body = get("/api/search?q=" + URLEncoder.encode(query, "UTF-8"))
         return parseSearch(body)

@@ -52,6 +52,104 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         requestNotificationPermission()
         api = ApiClient(this)
+        val prefs = getSharedPreferences("eksur_app", MODE_PRIVATE)
+        if (!prefs.getBoolean("onboarded", false)) {
+            showOnboarding()
+            return
+        }
+        showHome()
+    }
+
+    private fun markOnboarded() {
+        getSharedPreferences("eksur_app", MODE_PRIVATE)
+            .edit().putBoolean("onboarded", true).apply()
+    }
+
+    private fun showOnboarding() {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(64, 200, 64, 64)
+            setBackgroundColor(Color.parseColor("#05060f"))
+        }
+        root.addView(label("EkSur", 48f, Color.WHITE, bold = true))
+        root.addView(label("Ek sur, sab saath", 18f, Color.parseColor("#53bdeb")))
+        val intro = label(
+            "\nAkele suno Solo mode me,\nya doston ke saath Room banakar —\nek hi sur, sab saath.\n",
+            17f, Color.parseColor("#c7d2dc")
+        )
+        intro.gravity = Gravity.CENTER
+        root.addView(intro)
+        root.addView(Button(this).apply {
+            text = "Continue as guest"
+            setOnClickListener { markOnboarded(); showHome() }
+        })
+        root.addView(Button(this).apply {
+            text = "Login with email"
+            setOnClickListener { showLogin() }
+        })
+        root.addView(label("v0.4.1-stage5", 12f, Color.parseColor("#5c6a78")))
+        setContentView(root)
+    }
+
+    private fun showLogin() {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(64, 200, 64, 64)
+            setBackgroundColor(Color.parseColor("#05060f"))
+        }
+        root.addView(label("Login", 36f, Color.WHITE, bold = true))
+        root.addView(label("Same account as the website", 15f, Color.parseColor("#9aa7b4")))
+        val email = EditText(this).apply {
+            hint = "Email"
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.parseColor("#7d8a99"))
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+        }
+        val password = EditText(this).apply {
+            hint = "Password"
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.parseColor("#7d8a99"))
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+        }
+        val message = label("", 15f, Color.parseColor("#ff8a80"))
+        root.addView(email)
+        root.addView(password)
+        root.addView(message)
+        root.addView(Button(this).apply {
+            text = "Login"
+            setOnClickListener {
+                val e = email.text.toString().trim()
+                val p = password.text.toString()
+                if (e.isEmpty() || p.isEmpty()) {
+                    message.text = "Email and password are required."
+                    return@setOnClickListener
+                }
+                message.text = "Logging in…"
+                io.execute {
+                    val ok = runCatching { api.loginEmail(e, p) }.getOrDefault(false)
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        if (ok) {
+                            markOnboarded()
+                            showHome()
+                        } else {
+                            message.text = "Login failed. Check email and password."
+                        }
+                    }
+                }
+            }
+        })
+        root.addView(Button(this).apply {
+            text = "Back"
+            setOnClickListener { showOnboarding() }
+        })
+        setContentView(root)
+    }
+
+    private fun showHome() {
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -128,7 +226,7 @@ class MainActivity : Activity() {
             setOnClickListener { likeCurrent() }
         })
         root.addView(controls)
-        root.addView(label("v0.4.0-stage5", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v0.4.1-stage5", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
 
         loadSongs("trending hindi songs")
