@@ -100,7 +100,7 @@ class MainActivity : Activity() {
         }
         controls.addView(playPause)
         root.addView(controls)
-        root.addView(label("v0.3.1-stage4", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v0.3.2-stage4", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
 
         loadSongs("trending hindi songs")
@@ -188,6 +188,9 @@ class MainActivity : Activity() {
                 controller?.addListener(object : Player.Listener {
                     override fun onMediaItemTransition(item: MediaItem?, reason: Int) = refresh()
                     override fun onIsPlayingChanged(isPlaying: Boolean) = refresh()
+                    override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                        status.text = "Playback error. Try another song."
+                    }
                 })
                 refresh()
             }, MoreExecutors.directExecutor())

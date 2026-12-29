@@ -42,11 +42,12 @@ class PlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true)
             .build()
 
-        // Restore where the user left off, paused. Pressing play anywhere
-        // (app, notification, Quick Settings tile, headset) resumes here.
-        val (index, positionMs) = savedPosition()
-        player.setMediaItems(testTracks(), index, positionMs)
-        player.prepare()
+        // Restore the last real song, paused. No test tracks in the
+        // real app: an empty player until the user picks a song.
+        lastSongItem()?.let { item ->
+            player.setMediaItem(item, savedPositionMs())
+            player.prepare()
+        }
 
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(item: MediaItem?, reason: Int) =
@@ -74,10 +75,11 @@ class PlaybackService : MediaSessionService() {
                     mediaSession: MediaSession,
                     controller: MediaSession.ControllerInfo
                 ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
-                    val (savedIndex, savedPos) = savedPosition()
+                    val item = lastSongItem()
                     return Futures.immediateFuture(
                         MediaSession.MediaItemsWithStartPosition(
-                            testTracks(), savedIndex, savedPos
+                            if (item != null) listOf(item) else emptyList(),
+                            0, savedPositionMs()
                         )
                     )
                 }
@@ -114,32 +116,33 @@ class PlaybackService : MediaSessionService() {
     }
 
     private fun savePosition(player: Player) {
-        getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putInt(KEY_INDEX, player.currentMediaItemIndex)
+        val item = player.currentMediaItem
+        val editor = getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putLong(KEY_POSITION, player.currentPosition)
-            .apply()
+        val uri = item?.localConfiguration?.uri?.toString()
+        if (item != null && uri != null) {
+            editor.putString(KEY_URL, uri)
+                .putString(KEY_ID, item.mediaId)
+                .putString(KEY_TITLE, item.mediaMetadata.title?.toString())
+                .putString(KEY_ARTIST, item.mediaMetadata.artist?.toString())
+        }
+        editor.apply()
     }
 
-    private fun savedPosition(): Pair<Int, Long> {
+    private fun savedPositionMs(): Long =
+        getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(KEY_POSITION, 0L)
+
+    private fun lastSongItem(): MediaItem? {
         val prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val index = prefs.getInt(KEY_INDEX, 0).coerceIn(0, testTracks().lastIndex)
-        return index to prefs.getLong(KEY_POSITION, 0L)
+        val url = prefs.getString(KEY_URL, null) ?: return null
+        return track(
+            prefs.getString(KEY_ID, "last") ?: "last",
+            prefs.getString(KEY_TITLE, "EkSur") ?: "EkSur",
+            prefs.getString(KEY_ARTIST, "") ?: "",
+            url
+        )
     }
 
-    private fun testTracks(): List<MediaItem> = listOf(
-        track(
-            "spike-1", "Jazz in Paris", "EkSur Spike Test 1",
-            "https://storage.googleapis.com/exoplayer-test-media-0/Jazz_In_Paris.mp3"
-        ),
-        track(
-            "spike-2", "SoundHelix Song 1", "EkSur Spike Test 2",
-            "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
-        ),
-        track(
-            "spike-3", "SoundHelix Song 2", "EkSur Spike Test 3",
-            "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
-        )
-    )
 
     private fun track(id: String, title: String, artist: String, url: String): MediaItem =
         MediaItem.Builder()
@@ -167,7 +170,10 @@ class PlaybackService : MediaSessionService() {
 
     companion object {
         private const val PREFS = "eksur_playback"
-        private const val KEY_INDEX = "last_index"
+        private const val KEY_URL = "last_url"
+        private const val KEY_ID = "last_id"
+        private const val KEY_TITLE = "last_title"
+        private const val KEY_ARTIST = "last_artist"
         private const val KEY_POSITION = "last_position_ms"
     }
 }

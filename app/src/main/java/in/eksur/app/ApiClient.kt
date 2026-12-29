@@ -37,7 +37,7 @@ class ApiClient(context: Context) {
         val issued = conn.headerFields.entries
             .firstOrNull { it.key?.equals("set-auth-token", true) == true }
             ?.value?.firstOrNull()
-        conn.inputStream.bufferedReader().readText()
+        runCatching { conn.inputStream.bufferedReader().readText() }
         if (issued != null) {
             prefs.edit().putString("bearer_token", issued).apply()
             return true
@@ -78,6 +78,11 @@ class ApiClient(context: Context) {
             .put("artists", song.artist)
             .toString()
         conn.outputStream.use { it.write(payload.toByteArray()) }
+        if (conn.responseCode == 401) {
+            // Token expired: drop it, log in again, retry once.
+            prefs.edit().remove("bearer_token").apply()
+            return if (ensureGuestLogin()) resolve(song) else null
+        }
         val body = try {
             conn.inputStream.bufferedReader().readText()
         } catch (e: Exception) {
