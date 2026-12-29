@@ -89,7 +89,7 @@ class MainActivity : Activity() {
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v0.5.1-stage6", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v0.5.2-stage6", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
     }
 
@@ -177,6 +177,8 @@ class MainActivity : Activity() {
             tag = "room-form"
             text = "Create room"
             setOnClickListener {
+                if (!isEnabled) return@setOnClickListener
+                isEnabled = false
                 val name = nameBox.text.toString().trim().ifEmpty { "EkSur Room" }
                 roomStatus.text = "Creating…"
                 io.execute {
@@ -185,7 +187,17 @@ class MainActivity : Activity() {
                     val code = runCatching { client.createRoom(name) }.getOrNull()
                     runOnUiThread {
                         if (isFinishing || isDestroyed) return@runOnUiThread
-                        if (code == null) roomStatus.text = "Could not create room."
+                        if (code == null) {
+                            roomStatus.text = "Could not create room."
+                            // Re-enable only on failure; success hides the form.
+                            val rootView = roomStatus.parent as? android.view.ViewGroup
+                            rootView?.let { rv ->
+                                for (i in 0 until rv.childCount) {
+                                    val child = rv.getChildAt(i)
+                                    if (child.tag == "room-form") child.isEnabled = true
+                                }
+                            }
+                        }
                         else enterRoom(client, code, roomStatus)
                     }
                 }
@@ -197,8 +209,10 @@ class MainActivity : Activity() {
             tag = "room-form"
             text = "Join room"
             setOnClickListener {
+                if (!isEnabled) return@setOnClickListener
                 val code = codeBox.text.toString().trim().uppercase()
                 if (code.isEmpty()) { roomStatus.text = "Enter a room code."; return@setOnClickListener }
+                isEnabled = false
                 roomStatus.text = "Joining…"
                 io.execute {
                     api.ensureGuestLogin()
@@ -206,7 +220,16 @@ class MainActivity : Activity() {
                     val ok = runCatching { client.joinRoom(code) }.getOrDefault(false)
                     runOnUiThread {
                         if (isFinishing || isDestroyed) return@runOnUiThread
-                        if (!ok) roomStatus.text = "Could not join. Check the code."
+                        if (!ok) {
+                            roomStatus.text = "Could not join. Check the code."
+                            val rootView = roomStatus.parent as? android.view.ViewGroup
+                            rootView?.let { rv ->
+                                for (i in 0 until rv.childCount) {
+                                    val child = rv.getChildAt(i)
+                                    if (child.tag == "room-form") child.isEnabled = true
+                                }
+                            }
+                        }
                         else enterRoom(client, code, roomStatus)
                     }
                 }
@@ -243,7 +266,7 @@ class MainActivity : Activity() {
                 showHome()
             }
         })
-        root.addView(label("v0.5.1-stage6", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v0.5.2-stage6", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
         // Keep references for chat updates.
         roomChatList = chatList
@@ -384,7 +407,7 @@ class MainActivity : Activity() {
         }
         controls.addView(likeButton)
         root.addView(controls)
-        root.addView(label("v0.5.1-stage6", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v0.5.2-stage6", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
 
         loadSongs("trending hindi songs")
