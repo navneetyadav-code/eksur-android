@@ -30,3 +30,7 @@ APK builds run on GitHub Actions; every stage ends with an installable APK teste
 - Web frontend: [navneetyadav-code/blu3](https://github.com/navneetyadav-code/blu3) (`navneet-perfect` branch)
 - Server: [navneetyadav-code/blu3-server](https://github.com/navneetyadav-code/blu3-server) (`navneet-perfect` branch)
 - Upstream: [bluwwi/blu3](https://github.com/bluwwi/blu3) — non-commercial, educational; EkSur is a personal project.
+
+## Versioning rule
+
+Every change that produces a new APK bumps both `versionCode` (+1) and `versionName` in `app/build.gradle.kts`, so the phone always shows which build is installed and updates install cleanly over the previous one.
