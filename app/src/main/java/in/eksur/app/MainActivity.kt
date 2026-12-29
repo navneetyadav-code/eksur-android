@@ -97,7 +97,17 @@ class MainActivity : Activity() {
 
     private fun togglePlay() {
         val c = controller ?: return
-        if (c.isPlaying) c.pause() else c.play()
+        if (c.isPlaying) {
+            c.pause()
+        } else {
+            // Start as a foreground service explicitly so swiping the
+            // app away from recents does not kill playback (realme/ColorOS
+            // kills bound-only services on task removal).
+            ContextCompat.startForegroundService(
+                this, android.content.Intent(this, PlaybackService::class.java)
+            )
+            c.play()
+        }
     }
 
     private fun refresh() {
