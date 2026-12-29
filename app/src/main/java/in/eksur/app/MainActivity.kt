@@ -44,7 +44,7 @@ class MainActivity : Activity() {
         }
         root.addView(text("EkSur", 44f, Color.WHITE, bold = true))
         root.addView(text("Ek sur, sab saath", 16f, Color.parseColor("#53bdeb")))
-        root.addView(text("Stage 2 · Shared core · v0.2.1-stage2", 14f, Color.parseColor("#9aa7b4")))
+        root.addView(text("Stage 2 · Shared core · v0.2.2-stage2", 14f, Color.parseColor("#9aa7b4")))
         status = text("Connecting to player…", 18f, Color.WHITE)
         status.setPadding(0, 80, 0, 40)
         root.addView(status)

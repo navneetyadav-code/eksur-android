@@ -63,4 +63,33 @@ class CoreTest {
     fun `clock offset uses round trip midpoint`() {
         assertEquals(500L, SyncMath.clockOffset(1_000, 2_000, 2_000))
     }
+
+    @Test
+    fun `taste profile survives encode decode round trip`() {
+        var profile = TasteProfile()
+        profile = TasteEngine.record(profile, Signal.LIKE, track("1", "Arijit"), 100)
+        profile = TasteEngine.record(profile, Signal.PLAY, track("2", "Shreya"), 200)
+        val restored = TasteStore.decode(TasteStore.encode(profile))
+        assertEquals(profile.artistScores, restored.artistScores)
+        assertEquals(profile.heardAtMs, restored.heardAtMs)
+    }
+
+    @Test
+    fun `merge keeps stronger signal`() {
+        val a = TasteProfile(artistScores = mapOf("A" to 1.0))
+        val b = TasteProfile(artistScores = mapOf("A" to -4.0, "B" to 2.0))
+        val merged = TasteStore.merge(a, b)
+        assertEquals(-4.0, merged.artistScores["A"])
+        assertEquals(2.0, merged.artistScores["B"])
+    }
+
+    @Test
+    fun `recommendation queries use seed and taste`() {
+        var profile = TasteProfile()
+        profile = TasteEngine.record(profile, Signal.LIKE, track("1", "Arijit"), 0)
+        val queries = Recommendations.queriesFor(profile, track("9", "Shreya"), hourOfDay = 20)
+        assertTrue(queries.any { it.contains("Shreya") })
+        assertTrue(queries.any { it.contains("Arijit") })
+        assertTrue(queries.size <= 6)
+    }
 }
