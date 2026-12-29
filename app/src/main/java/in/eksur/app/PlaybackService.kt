@@ -1,21 +1,27 @@
 package `in`.eksur.app
 
+import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
 
 /**
  * EkSur native playback service (Stage 1 spike).
  *
- * One ExoPlayer inside a MediaSessionService: this is what keeps music
- * playing in the background / lock screen and generates the media
- * notification. The same service becomes the EkSurPlayer plugin core
- * in later stages, so this code is written to be reused, not thrown away.
+ * One ExoPlayer inside a MediaSessionService: background / lock-screen
+ * playback, media notification, Quick Settings media tile, and playback
+ * resumption (pressing play in Quick Settings after the app was swiped
+ * away or killed restarts the last track — the Spotify behaviour).
+ * This service becomes the EkSurPlayer core in later stages.
  */
 class PlaybackService : MediaSessionService() {
 
@@ -34,10 +40,47 @@ class PlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true)
             .build()
 
-        player.setMediaItems(testTracks())
+        // Restore where the user left off, paused. Pressing play anywhere
+        // (app, notification, Quick Settings tile, headset) resumes here.
+        val (index, positionMs) = savedPosition()
+        player.setMediaItems(testTracks(), index, positionMs)
         player.prepare()
 
-        mediaSession = MediaSession.Builder(this, player).build()
+        player.addListener(object : Player.Listener {
+            override fun onMediaItemTransition(item: MediaItem?, reason: Int) =
+                savePosition(player)
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (!isPlaying) savePosition(player)
+            }
+        })
+
+        val sessionActivity = PendingIntent.getActivity(
+            this, 0,
+            Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+
+        mediaSession = MediaSession.Builder(this, player)
+            .setSessionActivity(sessionActivity)
+            .setCallback(object : MediaSession.Callback {
+                /**
+                 * Playback resumption: the system (Quick Settings media
+                 * tile, Bluetooth, Android Auto) asks for the last queue
+                 * when play is pressed while our process was dead.
+                 */
+                override fun onPlaybackResumption(
+                    mediaSession: MediaSession,
+                    controller: MediaSession.ControllerInfo
+                ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+                    val (savedIndex, savedPos) = savedPosition()
+                    return Futures.immediateFuture(
+                        MediaSession.MediaItemsWithStartPosition(
+                            testTracks(), savedIndex, savedPos
+                        )
+                    )
+                }
+            })
+            .build()
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? =
@@ -45,21 +88,22 @@ class PlaybackService : MediaSessionService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
-        // Sticky: if the system/OEM kills us while playing, come back.
         return START_STICKY
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
         val player = mediaSession?.player
         if (player == null || !player.playWhenReady || player.mediaItemCount == 0) {
+            player?.let { savePosition(it) }
             stopSelf()
         }
-        // If music is playing, keep the service (and playback) alive
-        // even when the app is swiped away from recents.
+        // Playing: keep service + playback alive after recents swipe.
+        // Deliberately no super call — the default stops the service.
     }
 
     override fun onDestroy() {
         mediaSession?.run {
+            savePosition(player)
             player.release()
             release()
             mediaSession = null
@@ -67,23 +111,30 @@ class PlaybackService : MediaSessionService() {
         super.onDestroy()
     }
 
+    private fun savePosition(player: Player) {
+        getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putInt(KEY_INDEX, player.currentMediaItemIndex)
+            .putLong(KEY_POSITION, player.currentPosition)
+            .apply()
+    }
+
+    private fun savedPosition(): Pair<Int, Long> {
+        val prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val index = prefs.getInt(KEY_INDEX, 0).coerceIn(0, testTracks().lastIndex)
+        return index to prefs.getLong(KEY_POSITION, 0L)
+    }
+
     private fun testTracks(): List<MediaItem> = listOf(
         track(
-            "spike-1",
-            "Jazz in Paris",
-            "EkSur Spike Test 1",
+            "spike-1", "Jazz in Paris", "EkSur Spike Test 1",
             "https://storage.googleapis.com/exoplayer-test-media-0/Jazz_In_Paris.mp3"
         ),
         track(
-            "spike-2",
-            "SoundHelix Song 1",
-            "EkSur Spike Test 2",
+            "spike-2", "SoundHelix Song 1", "EkSur Spike Test 2",
             "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
         ),
         track(
-            "spike-3",
-            "SoundHelix Song 2",
-            "EkSur Spike Test 3",
+            "spike-3", "SoundHelix Song 2", "EkSur Spike Test 3",
             "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
         )
     )
@@ -100,4 +151,10 @@ class PlaybackService : MediaSessionService() {
                     .build()
             )
             .build()
+
+    companion object {
+        private const val PREFS = "eksur_playback"
+        private const val KEY_INDEX = "last_index"
+        private const val KEY_POSITION = "last_position_ms"
+    }
 }
