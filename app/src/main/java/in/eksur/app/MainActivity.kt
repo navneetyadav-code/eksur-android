@@ -83,7 +83,7 @@ class MainActivity : Activity() {
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
             )
-            setOnItemClickListener { _, _, position, _ -> playSong(songs[position]) }
+            setOnItemClickListener { _, _, position, _ -> songs.getOrNull(position)?.let { playSong(it) } }
         }
         root.addView(listView)
 
@@ -100,7 +100,7 @@ class MainActivity : Activity() {
         }
         controls.addView(playPause)
         root.addView(controls)
-        root.addView(label("v0.3.3-stage4", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v0.3.4-stage4", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
 
         loadSongs("trending hindi songs")
@@ -114,6 +114,7 @@ class MainActivity : Activity() {
                 api.search(query)
             }
             runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 result.onSuccess { found ->
                     songs = found
                     listView.adapter = SongAdapter(found)
@@ -151,6 +152,7 @@ class MainActivity : Activity() {
         io.execute {
             val url = runCatching { api.resolve(song) }.getOrNull()
             runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 if (url == null) {
                     status.text = "This song could not be played right now."
                     return@runOnUiThread
@@ -184,7 +186,7 @@ class MainActivity : Activity() {
         val token = SessionToken(this, ComponentName(this, PlaybackService::class.java))
         controllerFuture = MediaController.Builder(this, token).buildAsync().also { future ->
             future.addListener({
-                controller = future.get()
+                controller = runCatching { future.get() }.getOrNull() ?: return@addListener
                 controller?.addListener(object : Player.Listener {
                     override fun onMediaItemTransition(item: MediaItem?, reason: Int) = refresh()
                     override fun onIsPlayingChanged(isPlaying: Boolean) = refresh()

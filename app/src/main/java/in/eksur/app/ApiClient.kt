@@ -22,10 +22,6 @@ class ApiClient(context: Context) {
 
     private val prefs = context.getSharedPreferences("eksur_auth", Context.MODE_PRIVATE)
 
-    companion object {
-        const val BASE_URL = "https://blu3.navneetyadav.duckdns.org"
-    }
-
     private fun token(): String? = prefs.getString("bearer_token", null)
 
     fun ensureGuestLogin(): Boolean {
@@ -47,6 +43,13 @@ class ApiClient(context: Context) {
 
     fun search(query: String): List<Song> {
         val body = get("/api/search?q=" + URLEncoder.encode(query, "UTF-8"))
+        return parseSearch(body)
+    }
+
+    companion object {
+        const val BASE_URL = "https://blu3.navneetyadav.duckdns.org"
+
+        fun parseSearch(body: String): List<Song> {
         val tracks = JSONObject(body).optJSONArray("tracks") ?: return emptyList()
         val songs = mutableListOf<Song>()
         for (i in 0 until tracks.length()) {
@@ -63,6 +66,16 @@ class ApiClient(context: Context) {
             )
         }
         return songs.filter { it.id.isNotBlank() && it.title.isNotBlank() }
+        }
+
+        fun parseResolve(body: String, baseUrl: String): String? {
+            val audioUrl = JSONObject(body).optString("audioUrl")
+            return when {
+                audioUrl.isBlank() -> null
+                audioUrl.startsWith("http") -> audioUrl
+                else -> baseUrl + audioUrl
+            }
+        }
     }
 
     /** Returns an absolute playable audio URL, or null when external-only. */
@@ -88,12 +101,7 @@ class ApiClient(context: Context) {
         } catch (e: Exception) {
             return null
         }
-        val audioUrl = JSONObject(body).optString("audioUrl")
-        return when {
-            audioUrl.isBlank() -> null
-            audioUrl.startsWith("http") -> audioUrl
-            else -> BASE_URL + audioUrl
-        }
+        return parseResolve(body, BASE_URL)
     }
 
     private fun get(path: String): String {
