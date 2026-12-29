@@ -3,74 +3,176 @@ package `in`.eksur.app
 import android.Manifest
 import android.app.Activity
 import android.content.ComponentName
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ListView
 import android.widget.TextView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
+import java.util.concurrent.Executors
 
 /**
- * Stage 1 spike screen: deliberately minimal.
- * Its only job is to start native playback so we can verify
- * background / lock-screen / notification behaviour on a real phone.
+ * Stage 4 app shell — Solo mode is the default.
+ * Home shows trending songs, search finds real songs, tapping a song
+ * resolves it on the server and plays it through the native player.
+ * Rooms are opt-in (Stage 6); there is no default room.
  */
 class MainActivity : Activity() {
 
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private var controller: MediaController? = null
     private lateinit var status: TextView
+    private lateinit var nowPlaying: TextView
     private lateinit var playPause: Button
+    private lateinit var listView: ListView
+    private var songs: List<Song> = emptyList()
+    private val io = Executors.newSingleThreadExecutor()
+    private lateinit var api: ApiClient
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         requestNotificationPermission()
+        api = ApiClient(this)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(64, 160, 64, 64)
+            setPadding(48, 96, 48, 32)
             setBackgroundColor(Color.parseColor("#05060f"))
         }
-        root.addView(text("EkSur", 44f, Color.WHITE, bold = true))
-        root.addView(text("Ek sur, sab saath", 16f, Color.parseColor("#53bdeb")))
-        root.addView(text("Stage 2 · Shared core · v0.2.2-stage2", 14f, Color.parseColor("#9aa7b4")))
-        status = text("Connecting to player…", 18f, Color.WHITE)
-        status.setPadding(0, 80, 0, 40)
+        root.addView(label("EkSur", 36f, Color.WHITE, bold = true))
+        root.addView(label("Ek sur, sab saath · Solo", 15f, Color.parseColor("#53bdeb")))
+        status = label("Loading songs…", 15f, Color.parseColor("#9aa7b4"))
+        status.setPadding(0, 24, 0, 16)
         root.addView(status)
 
-        val row = LinearLayout(this).apply {
+        val searchRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val searchBox = EditText(this).apply {
+            hint = "Search songs, artists…"
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.parseColor("#7d8a99"))
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val searchButton = Button(this).apply {
+            text = "Search"
+            setOnClickListener {
+                val query = searchBox.text.toString().trim()
+                if (query.isNotEmpty()) loadSongs(query)
+            }
+        }
+        searchRow.addView(searchBox)
+        searchRow.addView(searchButton)
+        root.addView(searchRow)
+
+        listView = ListView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
+            )
+            setOnItemClickListener { _, _, position, _ -> playSong(songs[position]) }
+        }
+        root.addView(listView)
+
+        nowPlaying = label("Nothing playing", 16f, Color.WHITE)
+        nowPlaying.setPadding(0, 24, 0, 8)
+        root.addView(nowPlaying)
+        val controls = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        row.addView(button("⏮") { controller?.seekToPreviousMediaItem() })
-        playPause = button("▶ Play") { togglePlay() }
-        row.addView(playPause)
-        row.addView(button("⏭") { controller?.seekToNextMediaItem() })
-        root.addView(row)
-
-        val checklist = text(
-            "\nTest karo bhai:\n" +
-                "1. Play dabao, gaana bajna chahiye\n" +
-                "2. Phone lock karo — bajta rahe?\n" +
-                "3. Notification se pause/next karo\n" +
-                "4. App ko recents se swipe karo — bajta rahe?\n" +
-                "5. Headphone nikalo — pause hona chahiye",
-            15f, Color.parseColor("#c7d2dc")
-        )
-        checklist.setPadding(0, 80, 0, 0)
-        root.addView(checklist)
+        playPause = Button(this).apply {
+            text = "▶ Play"
+            setOnClickListener { togglePlay() }
+        }
+        controls.addView(playPause)
+        root.addView(controls)
+        root.addView(label("v0.3.0-stage4", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
+
+        loadSongs("trending hindi songs")
+    }
+
+    private fun loadSongs(query: String) {
+        status.text = "Loading…"
+        io.execute {
+            val result = runCatching {
+                api.ensureGuestLogin()
+                api.search(query)
+            }
+            runOnUiThread {
+                result.onSuccess { found ->
+                    songs = found
+                    listView.adapter = SongAdapter(found)
+                    status.text = if (found.isEmpty()) "No songs found" else "Tap a song to play"
+                }.onFailure {
+                    status.text = "Could not load songs. Check connection."
+                }
+            }
+        }
+    }
+
+    private inner class SongAdapter(private val items: List<Song>) :
+        ArrayAdapter<Song>(this, android.R.layout.simple_list_item_2, items) {
+        override fun getView(position: Int, convertView: android.view.View?, parent: ViewGroup): android.view.View {
+            val view = super.getView(position, convertView, parent)
+            val song = items[position]
+            view.findViewById<TextView>(android.R.id.text1).apply {
+                text = song.title
+                setTextColor(Color.WHITE)
+            }
+            view.findViewById<TextView>(android.R.id.text2).apply {
+                text = song.artist
+                setTextColor(Color.parseColor("#9aa7b4"))
+            }
+            return view
+        }
+    }
+
+    private fun playSong(song: Song) {
+        status.text = "Resolving ${song.title}…"
+        io.execute {
+            val url = runCatching { api.resolve(song) }.getOrNull()
+            runOnUiThread {
+                if (url == null) {
+                    status.text = "This song could not be played right now."
+                    return@runOnUiThread
+                }
+                val item = MediaItem.Builder()
+                    .setUri(url)
+                    .setMediaId(song.id)
+                    .setMediaMetadata(
+                        MediaMetadata.Builder()
+                            .setTitle(song.title)
+                            .setArtist(song.artist)
+                            .setAlbumTitle("EkSur")
+                            .build()
+                    )
+                    .build()
+                ContextCompat.startForegroundService(
+                    this, Intent(this, PlaybackService::class.java)
+                )
+                controller?.apply {
+                    setMediaItem(item)
+                    prepare()
+                    play()
+                }
+                status.text = "Playing"
+            }
+        }
     }
 
     override fun onStart() {
@@ -82,7 +184,6 @@ class MainActivity : Activity() {
                 controller?.addListener(object : Player.Listener {
                     override fun onMediaItemTransition(item: MediaItem?, reason: Int) = refresh()
                     override fun onIsPlayingChanged(isPlaying: Boolean) = refresh()
-                    override fun onPlaybackStateChanged(state: Int) = refresh()
                 })
                 refresh()
             }, MoreExecutors.directExecutor())
@@ -97,14 +198,9 @@ class MainActivity : Activity() {
 
     private fun togglePlay() {
         val c = controller ?: return
-        if (c.isPlaying) {
-            c.pause()
-        } else {
-            // Start as a foreground service explicitly so swiping the
-            // app away from recents does not kill playback (realme/ColorOS
-            // kills bound-only services on task removal).
+        if (c.isPlaying) c.pause() else {
             ContextCompat.startForegroundService(
-                this, android.content.Intent(this, PlaybackService::class.java)
+                this, Intent(this, PlaybackService::class.java)
             )
             c.play()
         }
@@ -113,10 +209,9 @@ class MainActivity : Activity() {
     private fun refresh() {
         val c = controller ?: return
         val meta = c.currentMediaItem?.mediaMetadata
-        status.text = when {
-            meta?.title != null -> "${meta.title}\n${meta.artist ?: ""}"
-            else -> "Ready"
-        }
+        nowPlaying.text = if (meta?.title != null) {
+            "${meta.title} — ${meta.artist ?: ""}"
+        } else "Nothing playing"
         playPause.text = if (c.isPlaying) "⏸ Pause" else "▶ Play"
     }
 
@@ -131,18 +226,11 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
+    private fun label(value: String, size: Float, color: Int, bold: Boolean = false) =
         TextView(this).apply {
             text = value
             textSize = size
             setTextColor(color)
-            gravity = Gravity.CENTER
             if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
         }
-
-    private fun button(label: String, onClick: () -> Unit) = Button(this).apply {
-        text = label
-        textSize = 18f
-        setOnClickListener { onClick() }
-    }
 }
