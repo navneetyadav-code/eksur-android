@@ -38,3 +38,7 @@ Every change that produces a new APK bumps both `versionCode` (+1) and `versionN
 ## APK file naming rule
 
 Every APK file is named `EkSur-<version>.apk` (app name followed by version number), e.g. `EkSur-0.1.3-spike.apk`.
+
+## Modes
+
+Two modes: **Solo (default)** — open the app and listen alone, recommendations in Up Next, no room forced. **Room (opt-in)** — create or join a room from the Rooms tab to listen together with sync and chat. Unlike the web app, there is no default/auto-created room.
