@@ -89,7 +89,7 @@ class MainActivity : Activity() {
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v0.4.3-stage5", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v0.5.0-stage6", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
     }
 
@@ -150,6 +150,146 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
+    private var roomClient: RoomClient? = null
+    private val chatLines = mutableListOf<String>()
+
+    private fun showRooms() {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 96, 48, 32)
+            setBackgroundColor(Color.parseColor("#05060f"))
+        }
+        root.addView(label("Rooms", 32f, Color.WHITE, bold = true))
+        root.addView(label("Create a room or join with a code", 15f, Color.parseColor("#9aa7b4")))
+        val roomStatus = label("", 15f, Color.parseColor("#53bdeb"))
+        root.addView(roomStatus)
+        val nameBox = EditText(this).apply {
+            hint = "Room name"
+            setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#7d8a99"))
+        }
+        val codeBox = EditText(this).apply {
+            hint = "Room code (to join)"
+            setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#7d8a99"))
+        }
+        root.addView(nameBox)
+        root.addView(Button(this).apply {
+            text = "Create room"
+            setOnClickListener {
+                val name = nameBox.text.toString().trim().ifEmpty { "EkSur Room" }
+                roomStatus.text = "Creating…"
+                io.execute {
+                    api.ensureGuestLogin()
+                    val client = RoomClient(this@MainActivity)
+                    val code = runCatching { client.createRoom(name) }.getOrNull()
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        if (code == null) roomStatus.text = "Could not create room."
+                        else enterRoom(client, code, roomStatus)
+                    }
+                }
+            }
+        })
+        root.addView(codeBox)
+        root.addView(Button(this).apply {
+            text = "Join room"
+            setOnClickListener {
+                val code = codeBox.text.toString().trim().uppercase()
+                if (code.isEmpty()) { roomStatus.text = "Enter a room code."; return@setOnClickListener }
+                roomStatus.text = "Joining…"
+                io.execute {
+                    api.ensureGuestLogin()
+                    val client = RoomClient(this@MainActivity)
+                    val ok = runCatching { client.joinRoom(code) }.getOrDefault(false)
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        if (!ok) roomStatus.text = "Could not join. Check the code."
+                        else enterRoom(client, code, roomStatus)
+                    }
+                }
+            }
+        })
+        val chatList = ListView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
+            )
+        }
+        root.addView(chatList)
+        val chatRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val chatBox = EditText(this).apply {
+            hint = "Message…"
+            setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#7d8a99"))
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        chatRow.addView(chatBox)
+        chatRow.addView(Button(this).apply {
+            text = "Send"
+            setOnClickListener {
+                val text = chatBox.text.toString().trim()
+                if (text.isNotEmpty()) {
+                    roomClient?.sendChat(text)
+                    chatBox.setText("")
+                }
+            }
+        })
+        root.addView(chatRow)
+        root.addView(Button(this).apply {
+            text = "Back to Solo"
+            setOnClickListener {
+                roomClient?.disconnect(); roomClient = null
+                showHome()
+            }
+        })
+        root.addView(label("v0.5.0-stage6", 12f, Color.parseColor("#5c6a78")))
+        setContentView(root)
+        // Keep references for chat updates.
+        roomChatList = chatList
+        roomStatusView = roomStatus
+    }
+
+    private var roomChatList: ListView? = null
+    private var roomStatusView: TextView? = null
+
+    private fun enterRoom(client: RoomClient, code: String, roomStatus: TextView) {
+        roomClient = client
+        roomStatus.text = "Room code: $code — share it with friends"
+        io.execute {
+            client.connect(code, object : RoomClient.Listener {
+                override fun onChat(name: String, text: String) {
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        chatLines += "$name: $text"
+                        roomChatList?.adapter = object : BaseAdapter() {
+                            override fun getCount() = chatLines.size
+                            override fun getItem(p: Int) = chatLines[p]
+                            override fun getItemId(p: Int) = p.toLong()
+                            override fun getView(p: Int, cv: android.view.View?, parent: ViewGroup): android.view.View {
+                                val tv = (cv as? TextView) ?: TextView(this@MainActivity)
+                                tv.text = chatLines[p]
+                                tv.setTextColor(Color.WHITE)
+                                tv.textSize = 16f
+                                tv.setPadding(16, 16, 16, 16)
+                                return tv
+                            }
+                        }
+                        roomChatList?.setSelection(chatLines.lastIndex)
+                    }
+                }
+                override fun onPlay(videoId: String, title: String, artist: String, seekToSec: Double) {
+                    if (videoId.isBlank()) return
+                    playSong(Song(videoId, title.ifBlank { "Room song" }, artist, null))
+                }
+                override fun onPause() {
+                    runOnUiThread { controller?.pause() }
+                }
+                override fun onStatus(text: String) {
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) roomStatusView?.text = text
+                    }
+                }
+            })
+        }
+    }
+
     private fun showHome() {
 
         val root = LinearLayout(this).apply {
@@ -162,6 +302,10 @@ class MainActivity : Activity() {
         status = label("Loading songs…", 15f, Color.parseColor("#9aa7b4"))
         status.setPadding(0, 24, 0, 16)
         root.addView(status)
+        root.addView(Button(this).apply {
+            text = "Rooms — listen together"
+            setOnClickListener { showRooms() }
+        })
 
         val searchRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val searchBox = EditText(this).apply {
@@ -228,7 +372,7 @@ class MainActivity : Activity() {
         }
         controls.addView(likeButton)
         root.addView(controls)
-        root.addView(label("v0.4.3-stage5", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v0.5.0-stage6", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
 
         loadSongs("trending hindi songs")

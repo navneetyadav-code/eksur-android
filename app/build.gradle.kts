@@ -11,8 +11,8 @@ android {
         applicationId = "in.eksur.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 16
-        versionName = "0.4.3-stage5"
+        versionCode = 17
+        versionName = "0.5.0-stage6"
     }
 
     buildTypes {
@@ -36,6 +36,7 @@ dependencies {
     implementation("androidx.media3:media3-session:$media3")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("com.google.guava:guava:32.1.2-android")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }
