@@ -40,6 +40,7 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var nowPlaying: TextView
     private lateinit var playPause: Button
+    private lateinit var likeButton: Button
     private lateinit var seekBar: android.widget.SeekBar
     private var seeking = false
     private val ticker = android.os.Handler(android.os.Looper.getMainLooper())
@@ -88,7 +89,7 @@ class MainActivity : Activity() {
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v0.4.2-stage5", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v0.4.3-stage5", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
     }
 
@@ -221,12 +222,13 @@ class MainActivity : Activity() {
             text = "⏭"
             setOnClickListener { controller?.seekToNextMediaItem() }
         })
-        controls.addView(Button(this).apply {
-            text = "♥ Like"
+        likeButton = Button(this).apply {
+            text = "♡ Like"
             setOnClickListener { likeCurrent() }
-        })
+        }
+        controls.addView(likeButton)
         root.addView(controls)
-        root.addView(label("v0.4.2-stage5", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v0.4.3-stage5", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
 
         loadSongs("trending hindi songs")
@@ -401,6 +403,7 @@ class MainActivity : Activity() {
         )
         prefs.edit().putString("profile", `in`.eksur.core.TasteStore.encode(profile)).apply()
         status.text = "Liked ♥ Recommendations will learn this."
+        refreshLike()
     }
 
     private fun togglePlay() {
@@ -413,7 +416,17 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun refreshLike() {
+        if (!::likeButton.isInitialized) return
+        val id = controller?.currentMediaItem?.mediaId
+        val prefs = getSharedPreferences("eksur_taste", MODE_PRIVATE)
+        val profile = `in`.eksur.core.TasteStore.decode(prefs.getString("profile", "") ?: "")
+        val liked = id != null && (profile.trackScores[id] ?: 0.0) > 0
+        likeButton.text = if (liked) "♥ Liked" else "♡ Like"
+    }
+
     private fun refresh() {
+        refreshLike()
         val c = controller ?: return
         val meta = c.currentMediaItem?.mediaMetadata
         nowPlaying.text = if (meta?.title != null) {
