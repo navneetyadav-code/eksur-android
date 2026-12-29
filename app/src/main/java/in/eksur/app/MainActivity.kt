@@ -100,7 +100,7 @@ class MainActivity : Activity() {
         }
         controls.addView(playPause)
         root.addView(controls)
-        root.addView(label("v0.3.2-stage4", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v0.3.3-stage4", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
 
         loadSongs("trending hindi songs")

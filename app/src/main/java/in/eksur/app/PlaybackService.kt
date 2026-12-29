@@ -10,7 +10,10 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
+import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.google.common.util.concurrent.Futures
@@ -31,7 +34,22 @@ class PlaybackService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
+        // The server audio proxy requires login. Web sends a cookie;
+        // the app must send its bearer token on every audio request,
+        // otherwise the proxy returns 401 and playback errors.
+        val httpFactory = DefaultHttpDataSource.Factory()
+        val dataSourceFactory = DataSource.Factory {
+            val token = getSharedPreferences("eksur_auth", Context.MODE_PRIVATE)
+                .getString("bearer_token", null)
+            if (token != null) {
+                httpFactory.setDefaultRequestProperties(
+                    mapOf("Authorization" to "Bearer $token")
+                )
+            }
+            httpFactory.createDataSource()
+        }
         val player = ExoPlayer.Builder(this)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(dataSourceFactory))
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(C.USAGE_MEDIA)
