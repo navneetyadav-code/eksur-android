@@ -11,8 +11,8 @@ android {
         applicationId = "in.eksur.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.1.3-spike"
+        versionCode = 5
+        versionName = "0.2.0-stage2"
     }
 
     buildTypes {
@@ -30,6 +30,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core"))
     val media3 = "1.4.1"
     implementation("androidx.media3:media3-exoplayer:$media3")
     implementation("androidx.media3:media3-session:$media3")

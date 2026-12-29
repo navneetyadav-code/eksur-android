@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "EkSur"
-include(":app")
+include(":app", ":core")

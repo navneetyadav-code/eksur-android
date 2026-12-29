@@ -34,3 +34,7 @@ APK builds run on GitHub Actions; every stage ends with an installable APK teste
 ## Versioning rule
 
 Every change that produces a new APK bumps both `versionCode` (+1) and `versionName` in `app/build.gradle.kts`, so the phone always shows which build is installed and updates install cleanly over the previous one.
+
+## APK file naming rule
+
+Every APK file is named `EkSur-<version>.apk` (app name followed by version number), e.g. `EkSur-0.1.3-spike.apk`.
