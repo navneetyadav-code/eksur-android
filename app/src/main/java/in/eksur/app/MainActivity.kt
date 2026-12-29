@@ -40,6 +40,9 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var nowPlaying: TextView
     private lateinit var playPause: Button
+    private lateinit var seekBar: android.widget.SeekBar
+    private var seeking = false
+    private val ticker = android.os.Handler(android.os.Looper.getMainLooper())
     private lateinit var listView: ListView
     private var songs: List<Song> = emptyList()
     private val io = Executors.newSingleThreadExecutor()
@@ -90,17 +93,42 @@ class MainActivity : Activity() {
         nowPlaying = label("Nothing playing", 16f, Color.WHITE)
         nowPlaying.setPadding(0, 24, 0, 8)
         root.addView(nowPlaying)
+        seekBar = android.widget.SeekBar(this).apply {
+            max = 1000
+            setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(sb: android.widget.SeekBar?, p: Int, fromUser: Boolean) {}
+                override fun onStartTrackingTouch(sb: android.widget.SeekBar?) { seeking = true }
+                override fun onStopTrackingTouch(sb: android.widget.SeekBar?) {
+                    seeking = false
+                    val c = controller ?: return
+                    if (c.duration > 0) c.seekTo(c.duration * (sb?.progress ?: 0) / 1000)
+                }
+            })
+        }
+        root.addView(seekBar)
         val controls = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
+        controls.addView(Button(this).apply {
+            text = "⏮"
+            setOnClickListener { controller?.seekToPreviousMediaItem() }
+        })
         playPause = Button(this).apply {
             text = "▶ Play"
             setOnClickListener { togglePlay() }
         }
         controls.addView(playPause)
+        controls.addView(Button(this).apply {
+            text = "⏭"
+            setOnClickListener { controller?.seekToNextMediaItem() }
+        })
+        controls.addView(Button(this).apply {
+            text = "♥ Like"
+            setOnClickListener { likeCurrent() }
+        })
         root.addView(controls)
-        root.addView(label("v0.3.4-stage4", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v0.4.0-stage5", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
 
         loadSongs("trending hindi songs")
@@ -176,13 +204,56 @@ class MainActivity : Activity() {
                     prepare()
                     play()
                 }
-                status.text = "Playing"
+                status.text = "Playing · Up Next = recommendations"
+                queueRecommendations(song)
+            }
+        }
+    }
+
+    /** Up Next is recommendations only — no user queue (locked rule). */
+    private fun queueRecommendations(seed: Song) {
+        io.execute {
+            val prefs = getSharedPreferences("eksur_taste", MODE_PRIVATE)
+            val profile = `in`.eksur.core.TasteStore.decode(prefs.getString("profile", "") ?: "")
+            val queries = `in`.eksur.core.Recommendations.queriesFor(
+                profile,
+                `in`.eksur.core.Track(seed.id, seed.title, listOf(seed.artist)),
+                java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+            )
+            val candidates = queries.take(2).flatMap { q ->
+                runCatching { api.search(q) }.getOrDefault(emptyList())
+            }.filter { it.id != seed.id }.distinctBy { it.id }
+            val ranked = `in`.eksur.core.TasteEngine.rank(
+                profile,
+                candidates.map { `in`.eksur.core.Track(it.id, it.title, listOf(it.artist)) },
+                System.currentTimeMillis()
+            )
+            val byId = candidates.associateBy { it.id }
+            val nextSongs = ranked.take(5).mapNotNull { byId[it.id] }
+            val items = nextSongs.mapNotNull { next ->
+                val nextUrl = runCatching { api.resolve(next) }.getOrNull() ?: return@mapNotNull null
+                MediaItem.Builder()
+                    .setUri(nextUrl)
+                    .setMediaId(next.id)
+                    .setMediaMetadata(
+                        MediaMetadata.Builder()
+                            .setTitle(next.title)
+                            .setArtist(next.artist)
+                            .setAlbumTitle("EkSur")
+                            .build()
+                    )
+                    .build()
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (items.isNotEmpty()) controller?.addMediaItems(items)
             }
         }
     }
 
     override fun onStart() {
         super.onStart()
+        ticker.post(tick)
         val token = SessionToken(this, ComponentName(this, PlaybackService::class.java))
         controllerFuture = MediaController.Builder(this, token).buildAsync().also { future ->
             future.addListener({
@@ -199,10 +270,39 @@ class MainActivity : Activity() {
         }
     }
 
+    private val tick = object : Runnable {
+        override fun run() {
+            val c = controller
+            if (c != null && !seeking && c.duration > 0) {
+                seekBar.progress = (c.currentPosition * 1000 / c.duration).toInt()
+            }
+            ticker.postDelayed(this, 1000)
+        }
+    }
+
     override fun onStop() {
+        ticker.removeCallbacks(tick)
         controllerFuture?.let { MediaController.releaseFuture(it) }
         controller = null
         super.onStop()
+    }
+
+    private fun likeCurrent() {
+        val meta = controller?.currentMediaItem?.mediaMetadata ?: return
+        val title = meta.title?.toString() ?: return
+        val prefs = getSharedPreferences("eksur_taste", MODE_PRIVATE)
+        var profile = `in`.eksur.core.TasteStore.decode(prefs.getString("profile", "") ?: "")
+        profile = `in`.eksur.core.TasteEngine.record(
+            profile, `in`.eksur.core.Signal.LIKE,
+            `in`.eksur.core.Track(
+                id = controller?.currentMediaItem?.mediaId ?: title,
+                title = title,
+                artists = listOf(meta.artist?.toString() ?: "")
+            ),
+            System.currentTimeMillis()
+        )
+        prefs.edit().putString("profile", `in`.eksur.core.TasteStore.encode(profile)).apply()
+        status.text = "Liked ♥ Recommendations will learn this."
     }
 
     private fun togglePlay() {
