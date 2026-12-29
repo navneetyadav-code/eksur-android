@@ -89,7 +89,7 @@ class MainActivity : Activity() {
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v0.5.0-stage6", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v0.5.1-stage6", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
     }
 
@@ -171,8 +171,10 @@ class MainActivity : Activity() {
             hint = "Room code (to join)"
             setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#7d8a99"))
         }
+        nameBox.tag = "room-form"
         root.addView(nameBox)
         root.addView(Button(this).apply {
+            tag = "room-form"
             text = "Create room"
             setOnClickListener {
                 val name = nameBox.text.toString().trim().ifEmpty { "EkSur Room" }
@@ -189,8 +191,10 @@ class MainActivity : Activity() {
                 }
             }
         })
+        codeBox.tag = "room-form"
         root.addView(codeBox)
         root.addView(Button(this).apply {
+            tag = "room-form"
             text = "Join room"
             setOnClickListener {
                 val code = codeBox.text.toString().trim().uppercase()
@@ -239,7 +243,7 @@ class MainActivity : Activity() {
                 showHome()
             }
         })
-        root.addView(label("v0.5.0-stage6", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v0.5.1-stage6", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
         // Keep references for chat updates.
         roomChatList = chatList
@@ -251,6 +255,14 @@ class MainActivity : Activity() {
 
     private fun enterRoom(client: RoomClient, code: String, roomStatus: TextView) {
         roomClient = client
+        // Inside a room the create/join form is noise: hide it.
+        val rootView = roomStatus.parent as? android.view.ViewGroup
+        if (rootView != null) {
+            for (i in 0 until rootView.childCount) {
+                val child = rootView.getChildAt(i)
+                if (child.tag == "room-form") child.visibility = android.view.View.GONE
+            }
+        }
         roomStatus.text = "Room code: $code — share it with friends"
         io.execute {
             client.connect(code, object : RoomClient.Listener {
@@ -372,7 +384,7 @@ class MainActivity : Activity() {
         }
         controls.addView(likeButton)
         root.addView(controls)
-        root.addView(label("v0.5.0-stage6", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v0.5.1-stage6", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
 
         loadSongs("trending hindi songs")
