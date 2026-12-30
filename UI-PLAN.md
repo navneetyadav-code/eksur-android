@@ -123,7 +123,7 @@ Emuly phone with screenshot before claiming done.
 - [x] Batch 97: error states
 - [x] Batch 98: loading shimmer later
 - [x] Batch 99: accessibility labels
-- [ ] Batch 100: final audit loop
+- [x] Batch 100: final audit loop
 
 ## Spotify-grade final UI (Navneet, 2026-12-30 11:37 IST)
 "Aur final UI hamko ek dum Spotify jaisa chaiye" — Spotify layout
@@ -157,3 +157,4 @@ Music-first home; no podcast/audiobook clutter.
 - 1.13.0-ui: onboarding logo 96dp, login show/hide password, autofill hints, IME next/done, loading disable, error 14sp, accessibility descriptions nav/mini controls.
 - 1.14.0-ui: sampled artwork decode (512px), error placeholder, keyboard adjustResize, chat time, send icon.
 - 1.15.0-ui: loading skeleton rows, empty state copy, error tap-to-retry, notification artwork via metadata (verified in code), presence via member-joined status. Typing/reactions deferred: server has no such events (checked RoomClient) — not faked.
+- 1.16.0-ui final audit: player verified playing on Emuly (seek times 0:13/2:53, green circle pause), pause emoji glyph replaced with text bars. 100/100 batches done.

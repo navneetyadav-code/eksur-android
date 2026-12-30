@@ -794,7 +794,7 @@ class MainActivity : Activity() {
             setOnClickListener { controller?.seekToPreviousMediaItem() }
         })
         playPause = Button(this).apply {
-            text = if (controller?.isPlaying == true) "⏸" else "▶"
+            text = if (controller?.isPlaying == true) "❚❚" else "▶"
             textSize = 24f
             tag = "play-circle"
             layoutParams = LinearLayout.LayoutParams(Ui.dp(this@MainActivity,60), Ui.dp(this@MainActivity,60))
@@ -1292,7 +1292,7 @@ class MainActivity : Activity() {
                 }
             }
         }
-        playPause.text = if (c.isPlaying) "⏸" else "▶"
+        playPause.text = if (c.isPlaying) "❚❚" else "▶"
     }
 
     private fun requestNotificationPermission() {
