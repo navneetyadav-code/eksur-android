@@ -124,3 +124,17 @@ Emuly phone with screenshot before claiming done.
 - [ ] Batch 98: loading shimmer later
 - [ ] Batch 99: accessibility labels
 - [ ] Batch 100: final audit loop
+
+## Spotify-grade final UI (Navneet, 2026-12-30 11:37 IST)
+"Aur final UI hamko ek dum Spotify jaisa chaiye" — Spotify layout
+patterns, EkSur name/logo/colours (sky #53bdeb, green #1db954,
+bg #05060f), no user queue (Up Next = recommendations only).
+
+Research notes: filter chips at top, small familiar tiles first
+(Jump back in, no header), larger image-heavy discovery cards with
+contextual headers, next card partially visible to cue horizontal
+scroll, pinned mini-player above bottom nav, thumb-friendly nav.
+Player: large artwork, title/artist, seek with times,
+shuffle/prev/play/next/repeat, like/add, lyrics card below.
+Dark-only, green accent, readable grey secondary text.
+Music-first home; no podcast/audiobook clutter.

@@ -49,6 +49,7 @@ class MainActivity : Activity() {
     private val io = Executors.newSingleThreadExecutor()
     private lateinit var api: ApiClient
     private val artCache = android.util.LruCache<String, android.graphics.Bitmap>(64)
+    private var currentSong: Song? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -155,7 +156,7 @@ class MainActivity : Activity() {
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v1.3.0-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.4.0-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
     }
 
@@ -340,7 +341,7 @@ class MainActivity : Activity() {
                 else -> showRooms()
             }
         })
-        root.addView(label("v1.3.0-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.4.0-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
         // Keep references for chat updates.
         roomChatList = chatList
@@ -513,6 +514,7 @@ class MainActivity : Activity() {
             setOnClickListener { showLyrics() }
         })
         playerCard.addView(controls)
+        playerCard.setOnClickListener { showPlayer() }
         root.addView(playerCard)
         root.addView(Ui.bottomNav(this, "Home") { tab ->
             when (tab) {
@@ -521,10 +523,125 @@ class MainActivity : Activity() {
                 else -> showHome()
             }
         })
-        root.addView(label("v1.3.0-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.4.0-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
 
         loadSongs("trending hindi songs")
+    }
+
+
+    /** Full-screen player, Spotify pattern: large artwork, seek with
+     *  times, shuffle/prev/play/next/repeat, like, lyrics below. */
+    private fun showPlayer() {
+        backAction = { showHome() }
+        val song = currentSong
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(64, 120, 64, 48)
+        }
+        val art = android.widget.ImageView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(720, 720)
+            scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+            background = Ui.glassCard(48f, Ui.GLASS_LIGHT)
+            clipToOutline = true
+        }
+        root.addView(art)
+        val imageUrl = song?.image
+        if (!imageUrl.isNullOrBlank()) {
+            val cached = artCache.get(imageUrl)
+            if (cached != null) art.setImageBitmap(cached) else io.execute {
+                val bmp = runCatching {
+                    val conn = java.net.URL(imageUrl).openConnection()
+                    conn.connectTimeout = 5000; conn.readTimeout = 5000
+                    android.graphics.BitmapFactory.decodeStream(conn.getInputStream())
+                }.getOrNull()
+                if (bmp != null) {
+                    artCache.put(imageUrl, bmp)
+                    runOnUiThread { art.setImageBitmap(bmp) }
+                }
+            }
+        }
+        root.addView(label(song?.title ?: "Nothing playing", 26f, Color.WHITE, bold = true).apply {
+            setPadding(0, 48, 0, 8); gravity = Gravity.CENTER
+            maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END
+        })
+        root.addView(label(song?.artist ?: "", 17f, Color.parseColor("#9aa7b4")).apply {
+            gravity = Gravity.CENTER
+        })
+        val bigSeek = android.widget.SeekBar(this).apply {
+            max = 1000
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, 48, 0, 0) }
+            setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(sb: android.widget.SeekBar?, p: Int, fromUser: Boolean) {}
+                override fun onStartTrackingTouch(sb: android.widget.SeekBar?) { seeking = true }
+                override fun onStopTrackingTouch(sb: android.widget.SeekBar?) {
+                    seeking = false
+                    val c = controller ?: return
+                    if (c.duration > 0) c.seekTo(c.duration * (sb?.progress ?: 0) / 1000)
+                }
+            })
+        }
+        seekBar = bigSeek
+        root.addView(bigSeek)
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
+        }
+        val shuffle = Button(this).apply {
+            text = "⇄"
+            setOnClickListener {
+                val c = controller ?: return@setOnClickListener
+                c.shuffleModeEnabled = !c.shuffleModeEnabled
+                setTextColor(if (c.shuffleModeEnabled) Ui.GREEN else Color.WHITE)
+            }
+        }
+        row.addView(shuffle)
+        row.addView(Button(this).apply {
+            text = "⏮"; textSize = 22f
+            setOnClickListener { controller?.seekToPreviousMediaItem() }
+        })
+        playPause = Button(this).apply {
+            text = if (controller?.isPlaying == true) "⏸" else "▶"
+            textSize = 30f
+            setOnClickListener { togglePlay() }
+        }
+        row.addView(playPause)
+        row.addView(Button(this).apply {
+            text = "⏭"; textSize = 22f
+            setOnClickListener { controller?.seekToNextMediaItem() }
+        })
+        val repeat = Button(this).apply {
+            text = "↻"
+            setOnClickListener {
+                val c = controller ?: return@setOnClickListener
+                c.repeatMode = if (c.repeatMode == Player.REPEAT_MODE_ONE)
+                    Player.REPEAT_MODE_OFF else Player.REPEAT_MODE_ONE
+                setTextColor(if (c.repeatMode == Player.REPEAT_MODE_ONE) Ui.GREEN else Color.WHITE)
+            }
+        }
+        row.addView(repeat)
+        root.addView(row)
+        val row2 = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
+        }
+        likeButton = Button(this).apply {
+            text = "♡"
+            setOnClickListener { likeCurrent() }
+        }
+        row2.addView(likeButton)
+        row2.addView(Button(this).apply {
+            text = "Lyrics"
+            setOnClickListener { showLyrics() }
+        })
+        row2.addView(Button(this).apply {
+            text = "⌄"
+            setOnClickListener { showHome() }
+        })
+        root.addView(row2)
+        setContentView(themed(root))
+        refreshLike()
     }
 
     private fun loadSongs(query: String) {
@@ -604,6 +721,7 @@ class MainActivity : Activity() {
     }
 
     private fun playSong(song: Song) {
+        currentSong = song
         status.text = "Resolving ${song.title}…"
         io.execute {
             val url = runCatching { api.resolve(song) }.getOrNull()
