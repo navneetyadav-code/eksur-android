@@ -175,7 +175,7 @@ class MainActivity : Activity() {
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v1.7.0-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.7.1-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
     }
 
@@ -360,7 +360,7 @@ class MainActivity : Activity() {
                 else -> showRooms()
             }
         })
-        root.addView(label("v1.7.0-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.7.1-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
         // Keep references for chat updates.
         roomChatList = chatList
@@ -559,7 +559,6 @@ class MainActivity : Activity() {
                 else -> showHome()
             }
         })
-        root.addView(label("v1.7.0-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
 
         loadSongs("trending hindi songs")
@@ -779,6 +778,7 @@ class MainActivity : Activity() {
                             .setTitle(song.title)
                             .setArtist(song.artist)
                             .setAlbumTitle("EkSur")
+                            .setArtworkUri(song.image?.let { android.net.Uri.parse(it) })
                             .build()
                     )
                     .build()
@@ -826,6 +826,7 @@ class MainActivity : Activity() {
                             .setTitle(next.title)
                             .setArtist(next.artist)
                             .setAlbumTitle("EkSur")
+                            .setArtworkUri(next.image?.let { android.net.Uri.parse(it) })
                             .build()
                     )
                     .build()
@@ -948,9 +949,21 @@ class MainActivity : Activity() {
         if (::miniArtist.isInitialized) {
             miniArtist.text = meta?.artist?.toString() ?: "Tap a song to play"
         }
-        val artUrl = currentSong?.image
-        if (::miniArt.isInitialized && !artUrl.isNullOrBlank()) {
-            artCache.get(artUrl)?.let { miniArt.setImageBitmap(it) }
+        val artUrl = currentSong?.image ?: meta?.artworkUri?.toString()
+        if (::miniArt.isInitialized && !artUrl.isNullOrBlank() && miniArt.tag != artUrl) {
+            miniArt.tag = artUrl
+            val cached = artCache.get(artUrl)
+            if (cached != null) miniArt.setImageBitmap(cached) else io.execute {
+                val bmp = runCatching {
+                    val conn = java.net.URL(artUrl).openConnection()
+                    conn.connectTimeout = 5000; conn.readTimeout = 5000
+                    android.graphics.BitmapFactory.decodeStream(conn.getInputStream())
+                }.getOrNull()
+                if (bmp != null) {
+                    artCache.put(artUrl, bmp)
+                    runOnUiThread { if (miniArt.tag == artUrl) miniArt.setImageBitmap(bmp) }
+                }
+            }
         }
         playPause.text = if (c.isPlaying) "⏸" else "▶"
     }

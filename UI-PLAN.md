@@ -144,3 +144,5 @@ Music-first home; no podcast/audiobook clutter.
 - 1.6.1-ui: search 44dp, chips 32dp, mini-player seek removed (full player keeps seek), mini controls 40dp transparent — screenshot showed search/chips/controls oversized, list squeezed.
 
 - 1.7.0-ui (watchdog 12:41 IST): single-row 64dp mini-player (44dp art, title 15sp bold, artist 13sp, like+play 44dp; prev/next/lyrics in full player), full-width 44dp search (IME search, no Search button), chips no default min-width, header compact, bottom nav fixed 56dp, home version label removed. CI screenshot job still emulator-boot failing (KVM step cannot push: OAuth token lacks workflow scope); build job + Emuly screenshot are the proof.
+
+- 1.7.1-ui: home version label actually removed, mini-player artwork from media metadata artworkUri (survives restart), fetch-once guard.
