@@ -48,6 +48,7 @@ class MainActivity : Activity() {
     private var songs: List<Song> = emptyList()
     private val io = Executors.newSingleThreadExecutor()
     private lateinit var api: ApiClient
+    private val artCache = android.util.LruCache<String, android.graphics.Bitmap>(64)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -154,7 +155,7 @@ class MainActivity : Activity() {
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v1.2.1-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.3.0-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
     }
 
@@ -333,7 +334,13 @@ class MainActivity : Activity() {
                 showHome()
             }
         })
-        root.addView(label("v1.2.1-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(Ui.bottomNav(this, "Rooms") { tab ->
+            when (tab) {
+                "Home", "Browse" -> { roomClient?.disconnect(); roomClient = null; showHome() }
+                else -> showRooms()
+            }
+        })
+        root.addView(label("v1.3.0-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
         // Keep references for chat updates.
         roomChatList = chatList
@@ -400,10 +407,10 @@ class MainActivity : Activity() {
             setPadding(48, 96, 48, 32)
             setBackgroundColor(Color.parseColor("#05060f"))
         }
-        root.addView(label("EkSur", 36f, Color.WHITE, bold = true))
+        root.addView(label("EkSur", 30f, Color.WHITE, bold = true))
         root.addView(label("Ek sur, sab saath · Solo", 15f, Color.parseColor("#53bdeb")))
         status = label("Loading songs…", 15f, Color.parseColor("#9aa7b4"))
-        status.setPadding(0, 24, 0, 16)
+        status.setPadding(0, 8, 0, 8)
         root.addView(status)
 
         val searchRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -423,8 +430,30 @@ class MainActivity : Activity() {
         searchRow.addView(searchBox)
         searchRow.addView(searchButton)
         root.addView(searchRow)
+        val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        for ((chipLabel, chipQuery) in listOf(
+            "Trending" to "trending hindi songs",
+            "Hindi" to "hindi hits",
+            "Punjabi" to "punjabi hits",
+            "English" to "english hits",
+            "Lo-fi" to "lofi hindi",
+            "Romantic" to "romantic hindi songs"
+        )) {
+            chips.addView(Button(this).apply {
+                text = chipLabel
+                textSize = 13f
+                setOnClickListener { loadSongs(chipQuery) }
+            })
+        }
+        val chipScroll = android.widget.HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(chips)
+        }
+        root.addView(chipScroll)
 
         listView = ListView(this).apply {
+            divider = null
+            dividerHeight = 0
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
             )
@@ -432,9 +461,18 @@ class MainActivity : Activity() {
         }
         root.addView(listView)
 
+        val playerCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = Ui.glassCard(36f, Ui.GLASS)
+            setPadding(36, 24, 36, 20)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, 16, 0, 0) }
+        }
         nowPlaying = label("Nothing playing", 16f, Color.WHITE)
-        nowPlaying.setPadding(0, 24, 0, 8)
-        root.addView(nowPlaying)
+        nowPlaying.maxLines = 1
+        nowPlaying.ellipsize = android.text.TextUtils.TruncateAt.END
+        playerCard.addView(nowPlaying)
         seekBar = android.widget.SeekBar(this).apply {
             max = 1000
             setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
@@ -447,7 +485,7 @@ class MainActivity : Activity() {
                 }
             })
         }
-        root.addView(seekBar)
+        playerCard.addView(seekBar)
         val controls = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -474,7 +512,8 @@ class MainActivity : Activity() {
             text = "Lyrics"
             setOnClickListener { showLyrics() }
         })
-        root.addView(controls)
+        playerCard.addView(controls)
+        root.addView(playerCard)
         root.addView(Ui.bottomNav(this, "Home") { tab ->
             when (tab) {
                 "Rooms", "Chat" -> showRooms()
@@ -482,7 +521,7 @@ class MainActivity : Activity() {
                 else -> showHome()
             }
         })
-        root.addView(label("v1.2.1-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.3.0-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
 
         loadSongs("trending hindi songs")
@@ -500,7 +539,7 @@ class MainActivity : Activity() {
                 result.onSuccess { found ->
                     songs = found
                     listView.adapter = SongAdapter(found)
-                    status.text = if (found.isEmpty()) "No songs found" else "Tap a song to play"
+                    status.text = if (found.isEmpty()) "No songs found" else ""
                 }.onFailure {
                     status.text = "Could not load songs. Check connection."
                 }
@@ -528,13 +567,17 @@ class MainActivity : Activity() {
             row.addView(art)
             val imageUrl = song.image
             if (!imageUrl.isNullOrBlank()) {
-                io.execute {
+                val cached = artCache.get(imageUrl)
+                if (cached != null) art.setImageBitmap(cached) else io.execute {
                     val bmp = runCatching {
                         val conn = java.net.URL(imageUrl).openConnection()
                         conn.connectTimeout = 5000; conn.readTimeout = 5000
                         android.graphics.BitmapFactory.decodeStream(conn.getInputStream())
                     }.getOrNull()
-                    if (bmp != null) runOnUiThread { art.setImageBitmap(bmp) }
+                    if (bmp != null) {
+                        artCache.put(imageUrl, bmp)
+                        runOnUiThread { art.setImageBitmap(bmp) }
+                    }
                 }
             }
             val texts = LinearLayout(this@MainActivity).apply {

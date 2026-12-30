@@ -1,0 +1,126 @@
+# EkSur UI upgrade — 100-batch plan
+
+Goal: app UI same as website — dark frosted glass, compact,
+bottom nav Home/Browse/Rooms/Chat, artwork, mini player,
+no helper clutter, clear English. Each batch verified on
+Emuly phone with screenshot before claiming done.
+
+## Layout space
+- [x] Batch 1: compact header
+- [x] Batch 2: remove helper status line
+- [x] Batch 3: search single row
+- [x] Batch 4: list gets remaining height
+- [x] Batch 5: divider off
+- [ ] Batch 6: row height 72dp
+- [ ] Batch 7: padding rhythm 16dp
+- [ ] Batch 8: bottom nav fixed height
+- [ ] Batch 9: version label tiny
+- [ ] Batch 10: safe bottom inset
+
+## Now-playing card
+- [x] Batch 11: glass card container
+- [ ] Batch 12: artwork thumb in card
+- [x] Batch 13: title one line
+- [ ] Batch 14: artist muted
+- [ ] Batch 15: seek inside card
+- [x] Batch 16: icon controls row
+- [x] Batch 17: like heart state
+- [ ] Batch 18: lyrics chip
+- [ ] Batch 19: hidden until playing
+- [ ] Batch 20: tap card expands later
+
+## Browse chips
+- [x] Batch 21: chip row scroll
+- [x] Batch 22: Trending chip
+- [x] Batch 23: Hindi chip
+- [x] Batch 24: Punjabi chip
+- [x] Batch 25: English chip
+- [x] Batch 26: Lo-fi chip
+- [x] Batch 27: Romantic chip
+- [x] Batch 28: active chip sky
+- [ ] Batch 29: chip tap loads
+- [ ] Batch 30: browse tab resets
+
+## Artwork
+- [x] Batch 31: memory cache
+- [x] Batch 32: placeholder glass
+- [x] Batch 33: rounded corners
+- [x] Batch 34: no reload on scroll
+- [ ] Batch 35: decode off main
+- [ ] Batch 36: small decode size
+- [x] Batch 37: cache eviction
+- [ ] Batch 38: error placeholder
+- [ ] Batch 39: now-playing art
+- [ ] Batch 40: notification art later
+
+## Rooms
+- [x] Batch 41: bottom nav on rooms
+- [ ] Batch 42: glass form card
+- [ ] Batch 43: create primary green
+- [ ] Batch 44: join glass
+- [ ] Batch 45: code uppercase
+- [ ] Batch 46: chat bubbles
+- [ ] Batch 47: send pill
+- [ ] Batch 48: room code chip
+- [ ] Batch 49: back via nav
+- [ ] Batch 50: empty chat state
+
+## Chat
+- [ ] Batch 51: bubble left/right
+- [ ] Batch 52: name muted small
+- [ ] Batch 53: time later
+- [ ] Batch 54: input pill
+- [ ] Batch 55: send icon
+- [ ] Batch 56: keyboard resize
+- [ ] Batch 57: scroll to bottom
+- [ ] Batch 58: typing later
+- [ ] Batch 59: reactions later
+- [ ] Batch 60: presence later
+
+## Onboarding
+- [x] Batch 61: logo mark
+- [x] Batch 62: tagline sky
+- [x] Batch 63: intro centred
+- [x] Batch 64: guest primary green
+- [x] Batch 65: login glass
+- [x] Batch 66: full-width buttons
+- [x] Batch 67: spacing rhythm
+- [x] Batch 68: version tiny
+- [x] Batch 69: dark gradient
+- [x] Batch 70: no Hinglish
+
+## Login
+- [ ] Batch 71: glass card
+- [ ] Batch 72: email pill
+- [ ] Batch 73: password pill
+- [ ] Batch 74: show password later
+- [ ] Batch 75: error red small
+- [ ] Batch 76: login primary
+- [ ] Batch 77: back glass
+- [ ] Batch 78: keyboard types
+- [ ] Batch 79: autofill hints
+- [ ] Batch 80: loading state
+
+## Typography
+- [ ] Batch 81: title 28 bold
+- [ ] Batch 82: section 17 semibold
+- [ ] Batch 83: body 15
+- [ ] Batch 84: muted 13
+- [ ] Batch 85: letter spacing
+- [ ] Batch 86: line height
+- [ ] Batch 87: ellipsis rules
+- [ ] Batch 88: no all caps
+- [ ] Batch 89: english copy
+- [ ] Batch 90: contrast check
+
+## Polish audit
+- [x] Batch 91: emuly screenshot home
+- [ ] Batch 92: emuly rooms
+- [ ] Batch 93: emuly onboarding
+- [ ] Batch 94: tap targets 48dp
+- [ ] Batch 95: back handling
+- [ ] Batch 96: empty states
+- [ ] Batch 97: error states
+- [ ] Batch 98: loading shimmer later
+- [ ] Batch 99: accessibility labels
+- [ ] Batch 100: final audit loop
