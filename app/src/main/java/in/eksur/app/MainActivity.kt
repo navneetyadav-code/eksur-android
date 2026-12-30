@@ -62,6 +62,19 @@ class MainActivity : Activity() {
         handleShareIntent(intent)
     }
 
+    private var backAction: (() -> Unit)? = null
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        val action = backAction
+        if (action != null) {
+            backAction = null
+            action()
+        } else {
+            super.onBackPressed()
+        }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -116,11 +129,12 @@ class MainActivity : Activity() {
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v0.6.0-stage7", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.0.0-stage8", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
     }
 
     private fun showLogin() {
+        backAction = { showOnboarding() }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(64, 200, 64, 64)
@@ -181,6 +195,7 @@ class MainActivity : Activity() {
     private val chatLines = mutableListOf<String>()
 
     private fun showRooms() {
+        backAction = { roomClient?.disconnect(); roomClient = null; showHome() }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(48, 96, 48, 32)
@@ -293,7 +308,7 @@ class MainActivity : Activity() {
                 showHome()
             }
         })
-        root.addView(label("v0.6.0-stage7", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.0.0-stage8", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
         // Keep references for chat updates.
         roomChatList = chatList
@@ -353,6 +368,7 @@ class MainActivity : Activity() {
     }
 
     private fun showHome() {
+        backAction = null
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -438,7 +454,7 @@ class MainActivity : Activity() {
             setOnClickListener { showLyrics() }
         })
         root.addView(controls)
-        root.addView(label("v0.6.0-stage7", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.0.0-stage8", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
 
         loadSongs("trending hindi songs")

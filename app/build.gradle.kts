@@ -11,13 +11,27 @@ android {
         applicationId = "in.eksur.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 20
-        versionName = "0.6.0-stage7"
+        versionCode = 21
+        versionName = "1.0.0-stage8"
     }
 
+    signingConfigs {
+        create("release") {
+            val keystorePath = System.getenv("EKSUR_KEYSTORE_PATH")
+            if (keystorePath != null) {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("EKSUR_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("EKSUR_KEY_ALIAS") ?: "eksur"
+                keyPassword = System.getenv("EKSUR_KEYSTORE_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (System.getenv("EKSUR_KEYSTORE_PATH") != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
     compileOptions {
