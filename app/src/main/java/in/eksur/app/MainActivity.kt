@@ -171,7 +171,7 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(Ui.dp(this,24), Ui.dp(this,72), Ui.dp(this,24), Ui.dp(this,24))
+            setPadding(Ui.dp(this@MainActivity,24), Ui.dp(this@MainActivity,72), Ui.dp(this@MainActivity,24), Ui.dp(this@MainActivity,24))
             setBackgroundColor(Color.parseColor("#05060f"))
         }
         root.addView(label("EkSur", 40f, Color.WHITE, bold = true))
@@ -192,7 +192,7 @@ class MainActivity : Activity() {
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v1.8.0-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.8.1-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
     }
 
@@ -200,7 +200,7 @@ class MainActivity : Activity() {
         backAction = { showOnboarding() }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(Ui.dp(this,24), Ui.dp(this,72), Ui.dp(this,24), Ui.dp(this,24))
+            setPadding(Ui.dp(this@MainActivity,24), Ui.dp(this@MainActivity,72), Ui.dp(this@MainActivity,24), Ui.dp(this@MainActivity,24))
             setBackgroundColor(Color.parseColor("#05060f"))
         }
         root.addView(label("Login", 28f, Color.WHITE, bold = true))
@@ -265,7 +265,7 @@ class MainActivity : Activity() {
         backAction = { roomClient?.disconnect(); roomClient = null; showHome() }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(Ui.dp(this,16), Ui.dp(this,24), Ui.dp(this,16), Ui.dp(this,8))
+            setPadding(Ui.dp(this@MainActivity,16), Ui.dp(this@MainActivity,24), Ui.dp(this@MainActivity,16), Ui.dp(this@MainActivity,8))
             setBackgroundColor(Color.parseColor("#05060f"))
         }
         root.addView(label("Rooms", 24f, Color.WHITE, bold = true))
@@ -596,7 +596,7 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(Ui.dp(this,24), Ui.dp(this,32), Ui.dp(this,24), Ui.dp(this,16))
+            setPadding(Ui.dp(this@MainActivity,24), Ui.dp(this@MainActivity,32), Ui.dp(this@MainActivity,24), Ui.dp(this@MainActivity,16))
         }
         val art = android.widget.ImageView(this).apply {
             layoutParams = LinearLayout.LayoutParams(Ui.dp(this@MainActivity,300), Ui.dp(this@MainActivity,300))
@@ -621,7 +621,7 @@ class MainActivity : Activity() {
             }
         }
         root.addView(label(song?.title ?: "Nothing playing", 26f, Color.WHITE, bold = true).apply {
-            setPadding(0, Ui.dp(this,16), 0, Ui.dp(this,4)); gravity = Gravity.CENTER
+            setPadding(0, Ui.dp(this@MainActivity,16), 0, Ui.dp(this@MainActivity,4)); gravity = Gravity.CENTER
             maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END
         })
         root.addView(label(song?.artist ?: "", 17f, Color.parseColor("#9aa7b4")).apply {
@@ -931,7 +931,7 @@ class MainActivity : Activity() {
                 val tv = TextView(this).apply {
                     this.text = text ?: "Lyrics not found for this song."
                     setTextColor(Color.WHITE); textSize = 17f
-                    setPadding(Ui.dp(this,24), Ui.dp(this,32), Ui.dp(this,24), Ui.dp(this,24))
+                    setPadding(Ui.dp(this@MainActivity,24), Ui.dp(this@MainActivity,32), Ui.dp(this@MainActivity,24), Ui.dp(this@MainActivity,24))
                     setBackgroundColor(Color.parseColor("#05060f"))
                 }
                 view.addView(tv)
