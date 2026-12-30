@@ -22,10 +22,10 @@ Emuly phone with screenshot before claiming done.
 - [x] Batch 12: artwork thumb in card
 - [x] Batch 13: title one line
 - [x] Batch 14: artist muted
-- [ ] Batch 15: seek inside card
+- [x] Batch 15: seek inside card
 - [x] Batch 16: icon controls row
 - [x] Batch 17: like heart state
-- [ ] Batch 18: lyrics chip
+- [x] Batch 18: lyrics chip
 - [ ] Batch 19: hidden until playing
 - [ ] Batch 20: tap card expands later
 
@@ -106,10 +106,10 @@ Emuly phone with screenshot before claiming done.
 - [x] Batch 82: section 17 semibold
 - [x] Batch 83: body 15
 - [x] Batch 84: muted 13
-- [ ] Batch 85: letter spacing
+- [x] Batch 85: letter spacing
 - [ ] Batch 86: line height
-- [ ] Batch 87: ellipsis rules
-- [ ] Batch 88: no all caps
+- [x] Batch 87: ellipsis rules
+- [x] Batch 88: no all caps
 - [ ] Batch 89: english copy
 - [ ] Batch 90: contrast check
 
@@ -117,7 +117,7 @@ Emuly phone with screenshot before claiming done.
 - [x] Batch 91: emuly screenshot home
 - [x] Batch 92: emuly rooms
 - [ ] Batch 93: emuly onboarding
-- [ ] Batch 94: tap targets 48dp
+- [x] Batch 94: tap targets 48dp
 - [ ] Batch 95: back handling
 - [ ] Batch 96: empty states
 - [ ] Batch 97: error states
@@ -152,3 +152,4 @@ Music-first home; no podcast/audiobook clutter.
 - 1.9.0-ui (watchdog 13:41 IST, loop stalled 24 min): Spotify shelf under Made for you — 150dp square tiles, 16dp gap, 8dp radius, card title 15sp bold, artist 13sp grey, tap tile plays, next tile peeks; loadArt() helper; player seek margin raw-px -> 16dp; onboarding version label now reads package version (no stale hardcode). Next: chat bubbles / hide chat until in room, safe bottom inset.
 
 - 1.10.0-ui: chat bubbles (name 12sp sky bold, text 15sp, glass 16dp radius), send pill green 48dp, input pill, empty chat state, code uppercase+8 max, chat hidden until in room, room code status line.
+- 1.11.0-ui: player seek times 12sp, art full-width 320dp, title 22sp/artist 15sp, controls 48-56dp transparent, empty-chat visibility root-cause fix (ListView emptyView overrode GONE).

@@ -44,6 +44,8 @@ class MainActivity : Activity() {
     private lateinit var playPause: Button
     private lateinit var likeButton: Button
     private lateinit var seekBar: android.widget.SeekBar
+    private var seekElapsed: TextView? = null
+    private var seekTotal: TextView? = null
     private var seeking = false
     private val ticker = android.os.Handler(android.os.Looper.getMainLooper())
     private lateinit var listView: ListView
@@ -371,7 +373,6 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
             )
         }
-        chatList.emptyView = chatEmpty
         root.addView(chatEmpty)
         root.addView(chatList)
         val chatRow = LinearLayout(this).apply {
@@ -449,6 +450,13 @@ class MainActivity : Activity() {
                     runOnUiThread {
                         if (isFinishing || isDestroyed) return@runOnUiThread
                         chatLines += ChatLine(name, text)
+                        (roomChatList?.parent as? ViewGroup)?.let { rv ->
+                            for (i in 0 until rv.childCount) {
+                                val child = rv.getChildAt(i)
+                                if (child is TextView && child.text.startsWith("No messages"))
+                                    child.visibility = android.view.View.GONE
+                            }
+                        }
                         roomChatList?.adapter = object : BaseAdapter() {
                             override fun getCount() = chatLines.size
                             override fun getItem(p: Int) = chatLines[p]
@@ -659,7 +667,7 @@ class MainActivity : Activity() {
             setPadding(Ui.dp(this@MainActivity,24), Ui.dp(this@MainActivity,32), Ui.dp(this@MainActivity,24), Ui.dp(this@MainActivity,16))
         }
         val art = android.widget.ImageView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(Ui.dp(this@MainActivity,300), Ui.dp(this@MainActivity,300))
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this@MainActivity,320))
             scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
             background = Ui.glassCard(Ui.dp(this@MainActivity,8).toFloat(), Ui.GLASS_LIGHT)
             clipToOutline = true
@@ -680,11 +688,11 @@ class MainActivity : Activity() {
                 }
             }
         }
-        root.addView(label(song?.title ?: "Nothing playing", 26f, Color.WHITE, bold = true).apply {
+        root.addView(label(song?.title ?: "Nothing playing", 22f, Color.WHITE, bold = true).apply {
             setPadding(0, Ui.dp(this@MainActivity,16), 0, Ui.dp(this@MainActivity,4)); gravity = Gravity.CENTER
             maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END
         })
-        root.addView(label(song?.artist ?: "", 17f, Color.parseColor("#9aa7b4")).apply {
+        root.addView(label(song?.artist ?: "", 15f, Color.parseColor("#9aa7b4")).apply {
             gravity = Gravity.CENTER
         })
         val bigSeek = android.widget.SeekBar(this).apply {
@@ -704,11 +712,27 @@ class MainActivity : Activity() {
         }
         seekBar = bigSeek
         root.addView(bigSeek)
+        val timeRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+        seekElapsed = label("0:00", 12f, Color.parseColor("#9aa7b4")).apply {
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        seekTotal = label("0:00", 12f, Color.parseColor("#9aa7b4")).apply {
+            gravity = Gravity.END
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        timeRow.addView(seekElapsed); timeRow.addView(seekTotal)
+        root.addView(timeRow)
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
         }
         val shuffle = Button(this).apply {
-            text = "⇄"
+            text = "⇄"; tag = "mini-control"; textSize = 20f
+            layoutParams = LinearLayout.LayoutParams(Ui.dp(this@MainActivity,48), Ui.dp(this@MainActivity,56))
             setOnClickListener {
                 val c = controller ?: return@setOnClickListener
                 c.shuffleModeEnabled = !c.shuffleModeEnabled
@@ -717,7 +741,8 @@ class MainActivity : Activity() {
         }
         row.addView(shuffle)
         row.addView(Button(this).apply {
-            text = "⏮"; textSize = 22f
+            text = "⏮"; textSize = 22f; tag = "mini-control"
+            layoutParams = LinearLayout.LayoutParams(Ui.dp(this@MainActivity,56), Ui.dp(this@MainActivity,56))
             setOnClickListener { controller?.seekToPreviousMediaItem() }
         })
         playPause = Button(this).apply {
@@ -729,11 +754,13 @@ class MainActivity : Activity() {
         }
         row.addView(playPause)
         row.addView(Button(this).apply {
-            text = "⏭"; textSize = 22f
+            text = "⏭"; textSize = 22f; tag = "mini-control"
+            layoutParams = LinearLayout.LayoutParams(Ui.dp(this@MainActivity,56), Ui.dp(this@MainActivity,56))
             setOnClickListener { controller?.seekToNextMediaItem() }
         })
         val repeat = Button(this).apply {
-            text = "↻"
+            text = "↻"; tag = "mini-control"; textSize = 20f
+            layoutParams = LinearLayout.LayoutParams(Ui.dp(this@MainActivity,48), Ui.dp(this@MainActivity,56))
             setOnClickListener {
                 val c = controller ?: return@setOnClickListener
                 c.repeatMode = if (c.repeatMode == Player.REPEAT_MODE_ONE)
@@ -997,8 +1024,12 @@ class MainActivity : Activity() {
     private val tick = object : Runnable {
         override fun run() {
             val c = controller
-            if (c != null && !seeking && c.duration > 0) {
-                seekBar.progress = (c.currentPosition * 1000 / c.duration).toInt()
+            if (c != null && c.duration > 0) {
+                if (!seeking && ::seekBar.isInitialized)
+                    seekBar.progress = (c.currentPosition * 1000 / c.duration).toInt()
+                fun fmt(ms: Long) = "%d:%02d".format(ms / 60000, (ms / 1000) % 60)
+                seekElapsed?.text = fmt(c.currentPosition.coerceAtLeast(0))
+                seekTotal?.text = fmt(c.duration)
             }
             ticker.postDelayed(this, 1000)
         }
