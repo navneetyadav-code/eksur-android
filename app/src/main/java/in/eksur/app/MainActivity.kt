@@ -228,7 +228,7 @@ class MainActivity : Activity() {
             inputType = android.text.InputType.TYPE_CLASS_TEXT or
                 android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
             imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_NEXT
-            if (Build.VERSION.SDK_INT >= 26) autofillHints = arrayOf(android.view.View.AUTOFILL_HINT_EMAIL_ADDRESS)
+            if (Build.VERSION.SDK_INT >= 26) setAutofillHints(android.view.View.AUTOFILL_HINT_EMAIL_ADDRESS)
         }
         val password = EditText(this).apply {
             layoutParams = formParams(52); textSize = 16f
@@ -238,7 +238,7 @@ class MainActivity : Activity() {
             inputType = android.text.InputType.TYPE_CLASS_TEXT or
                 android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
             imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
-            if (Build.VERSION.SDK_INT >= 26) autofillHints = arrayOf(android.view.View.AUTOFILL_HINT_PASSWORD)
+            if (Build.VERSION.SDK_INT >= 26) setAutofillHints(android.view.View.AUTOFILL_HINT_PASSWORD)
         }
         val message = label("", 14f, Color.parseColor("#ff8a80")).apply { setPadding(0, Ui.dp(this@MainActivity,8), 0, 0) }
         root.addView(email)
