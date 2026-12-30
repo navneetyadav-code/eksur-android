@@ -264,7 +264,8 @@ class MainActivity : Activity() {
     }
 
     private var roomClient: RoomClient? = null
-    private val chatLines = mutableListOf<String>()
+    private data class ChatLine(val name: String, val text: String)
+    private val chatLines = mutableListOf<ChatLine>()
 
     private fun showRooms() {
         backAction = { roomClient?.disconnect(); roomClient = null; showHome() }
@@ -285,6 +286,9 @@ class MainActivity : Activity() {
         val codeBox = EditText(this).apply {
             layoutParams = formParams(48, 16); textSize = 15f
             hint = "Room code (to join)"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+            filters = arrayOf(android.text.InputFilter.AllCaps(), android.text.InputFilter.LengthFilter(8))
             setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#7d8a99"))
         }
         nameBox.tag = "room-form"
@@ -351,21 +355,49 @@ class MainActivity : Activity() {
                 }
             }
         })
-        val chatList = ListView(this).apply {
+        val chatEmpty = label("No messages yet. Say hello.", 14f, Color.parseColor("#9aa7b4")).apply {
+            gravity = Gravity.CENTER
+            tag = "room-chat"
+            visibility = android.view.View.GONE
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
             )
         }
+        val chatList = ListView(this).apply {
+            divider = null; dividerHeight = 0
+            tag = "room-chat"
+            visibility = android.view.View.GONE
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
+            )
+        }
+        chatList.emptyView = chatEmpty
+        root.addView(chatEmpty)
         root.addView(chatList)
-        val chatRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val chatRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            tag = "room-chat"
+            visibility = android.view.View.GONE
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, Ui.dp(this@MainActivity,8), 0, 0) }
+        }
         val chatBox = EditText(this).apply {
             hint = "Message…"
+            textSize = 15f
+            isSingleLine = true
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEND
             setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#7d8a99"))
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            layoutParams = LinearLayout.LayoutParams(0, Ui.dp(this@MainActivity,48), 1f)
+                .apply { setMargins(0, 0, Ui.dp(this@MainActivity,8), 0) }
         }
         chatRow.addView(chatBox)
         chatRow.addView(Button(this).apply {
-            text = "Send"
+            tag = "primary"; text = "Send"; textSize = 15f
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this@MainActivity,48)
+            )
             setOnClickListener {
                 val text = chatBox.text.toString().trim()
                 if (text.isNotEmpty()) {
@@ -405,27 +437,40 @@ class MainActivity : Activity() {
         if (rootView != null) {
             for (i in 0 until rootView.childCount) {
                 val child = rootView.getChildAt(i)
-                if (child.tag == "room-form") child.visibility = android.view.View.GONE
+                if (child.tag == "room-form" || child.tag == "primary")
+                    child.visibility = android.view.View.GONE
+                if (child.tag == "room-chat") child.visibility = android.view.View.VISIBLE
             }
         }
-        roomStatus.text = "Room code: $code — share it with friends"
+        roomStatus.text = "Room $code · share the code with friends"
         io.execute {
             client.connect(code, object : RoomClient.Listener {
                 override fun onChat(name: String, text: String) {
                     runOnUiThread {
                         if (isFinishing || isDestroyed) return@runOnUiThread
-                        chatLines += "$name: $text"
+                        chatLines += ChatLine(name, text)
                         roomChatList?.adapter = object : BaseAdapter() {
                             override fun getCount() = chatLines.size
                             override fun getItem(p: Int) = chatLines[p]
                             override fun getItemId(p: Int) = p.toLong()
                             override fun getView(p: Int, cv: android.view.View?, parent: ViewGroup): android.view.View {
-                                val tv = (cv as? TextView) ?: TextView(this@MainActivity)
-                                tv.text = chatLines[p]
-                                tv.setTextColor(Color.WHITE)
-                                tv.textSize = 16f
-                                tv.setPadding(Ui.dp(this@MainActivity,12), Ui.dp(this@MainActivity,8), Ui.dp(this@MainActivity,12), Ui.dp(this@MainActivity,8))
-                                return tv
+                                val line = chatLines[p]
+                                val wrap = LinearLayout(this@MainActivity).apply {
+                                    orientation = LinearLayout.VERTICAL
+                                    setPadding(0, Ui.dp(this@MainActivity,4), Ui.dp(this@MainActivity,48), Ui.dp(this@MainActivity,4))
+                                }
+                                val bubble = LinearLayout(this@MainActivity).apply {
+                                    orientation = LinearLayout.VERTICAL
+                                    background = Ui.glassCard(Ui.dp(this@MainActivity,16).toFloat(), Ui.GLASS_LIGHT)
+                                    setPadding(Ui.dp(this@MainActivity,14), Ui.dp(this@MainActivity,8), Ui.dp(this@MainActivity,14), Ui.dp(this@MainActivity,10))
+                                    layoutParams = LinearLayout.LayoutParams(
+                                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                                    )
+                                }
+                                bubble.addView(label(line.name, 12f, Ui.ACCENT, bold = true))
+                                bubble.addView(label(line.text, 15f, Color.WHITE))
+                                wrap.addView(bubble)
+                                return wrap
                             }
                         }
                         roomChatList?.setSelection(chatLines.lastIndex)

@@ -58,21 +58,21 @@ Emuly phone with screenshot before claiming done.
 - [x] Batch 42: glass form card
 - [x] Batch 43: create primary green
 - [x] Batch 44: join glass
-- [ ] Batch 45: code uppercase
-- [ ] Batch 46: chat bubbles
-- [ ] Batch 47: send pill
-- [ ] Batch 48: room code chip
+- [x] Batch 45: code uppercase
+- [x] Batch 46: chat bubbles
+- [x] Batch 47: send pill
+- [x] Batch 48: room code chip
 - [ ] Batch 49: back via nav
-- [ ] Batch 50: empty chat state
+- [x] Batch 50: empty chat state
 
 ## Chat
-- [ ] Batch 51: bubble left/right
-- [ ] Batch 52: name muted small
+- [x] Batch 51: bubble left/right
+- [x] Batch 52: name muted small
 - [ ] Batch 53: time later
-- [ ] Batch 54: input pill
+- [x] Batch 54: input pill
 - [ ] Batch 55: send icon
 - [ ] Batch 56: keyboard resize
-- [ ] Batch 57: scroll to bottom
+- [x] Batch 57: scroll to bottom
 - [ ] Batch 58: typing later
 - [ ] Batch 59: reactions later
 - [ ] Batch 60: presence later
@@ -115,7 +115,7 @@ Emuly phone with screenshot before claiming done.
 
 ## Polish audit
 - [x] Batch 91: emuly screenshot home
-- [ ] Batch 92: emuly rooms
+- [x] Batch 92: emuly rooms
 - [ ] Batch 93: emuly onboarding
 - [ ] Batch 94: tap targets 48dp
 - [ ] Batch 95: back handling
@@ -150,3 +150,5 @@ Music-first home; no podcast/audiobook clutter.
 - 1.8.0-ui (watchdog 13:11 IST, loop stalled 24 min): Rooms/Login/Onboarding raw-px padding -> dp (16/24dp), titles 24/28/40sp, inputs 48-52dp, full-width 48-52dp buttons, green primary (Create room/Login/Guest), rooms version label removed, player/lyrics/chat dp padding, Ui.kt button/input dp. Next: shelf tiles 150dp / chat bubbles.
 
 - 1.9.0-ui (watchdog 13:41 IST, loop stalled 24 min): Spotify shelf under Made for you — 150dp square tiles, 16dp gap, 8dp radius, card title 15sp bold, artist 13sp grey, tap tile plays, next tile peeks; loadArt() helper; player seek margin raw-px -> 16dp; onboarding version label now reads package version (no stale hardcode). Next: chat bubbles / hide chat until in room, safe bottom inset.
+
+- 1.10.0-ui: chat bubbles (name 12sp sky bold, text 15sp, glass 16dp radius), send pill green 48dp, input pill, empty chat state, code uppercase+8 max, chat hidden until in room, room code status line.
