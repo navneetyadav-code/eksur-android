@@ -154,7 +154,7 @@ class MainActivity : Activity() {
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v1.1.1-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.2.0-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
     }
 
@@ -333,7 +333,7 @@ class MainActivity : Activity() {
                 showHome()
             }
         })
-        root.addView(label("v1.1.1-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.2.0-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
         // Keep references for chat updates.
         roomChatList = chatList
@@ -482,7 +482,7 @@ class MainActivity : Activity() {
                 else -> showHome()
             }
         })
-        root.addView(label("v1.1.1-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.2.0-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
 
         loadSongs("trending hindi songs")
@@ -513,19 +513,49 @@ class MainActivity : Activity() {
         override fun getItem(position: Int) = items[position]
         override fun getItemId(position: Int) = position.toLong()
         override fun getView(position: Int, convertView: android.view.View?, parent: ViewGroup): android.view.View {
-            val view = convertView ?: layoutInflater.inflate(
-                android.R.layout.simple_list_item_2, parent, false
-            )
             val song = items[position]
-            view.findViewById<TextView>(android.R.id.text1).apply {
+            val row = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(18, 16, 18, 16)
+            }
+            val art = android.widget.ImageView(this@MainActivity).apply {
+                layoutParams = LinearLayout.LayoutParams(120, 120)
+                scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                background = Ui.glassCard(24f, Ui.GLASS_LIGHT)
+                clipToOutline = true
+            }
+            row.addView(art)
+            if (song.image.isNotBlank()) {
+                io.execute {
+                    val bmp = runCatching {
+                        val conn = java.net.URL(song.image).openConnection()
+                        conn.connectTimeout = 5000; conn.readTimeout = 5000
+                        android.graphics.BitmapFactory.decodeStream(conn.getInputStream())
+                    }.getOrNull()
+                    if (bmp != null) runOnUiThread { art.setImageBitmap(bmp) }
+                }
+            }
+            val texts = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(28, 0, 0, 0)
+            }
+            texts.addView(TextView(this@MainActivity).apply {
                 text = song.title
+                textSize = 16f
                 setTextColor(Color.WHITE)
-            }
-            view.findViewById<TextView>(android.R.id.text2).apply {
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            })
+            texts.addView(TextView(this@MainActivity).apply {
                 text = song.artist
+                textSize = 13f
                 setTextColor(Color.parseColor("#9aa7b4"))
-            }
-            return view
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            })
+            row.addView(texts)
+            return row
         }
     }
 
