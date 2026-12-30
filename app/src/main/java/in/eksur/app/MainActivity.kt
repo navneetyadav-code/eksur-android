@@ -89,8 +89,10 @@ class MainActivity : Activity() {
                 }
             }
             is EditText -> {
-                view.background = Ui.glassCard(28f)
-                view.setPadding(44, 34, 44, 34)
+                view.background = Ui.glassCard(Ui.dp(this,12).toFloat())
+                view.setPadding(Ui.dp(this,16), 0, Ui.dp(this,16), 0)
+                view.gravity = Gravity.CENTER_VERTICAL
+                view.minHeight = Ui.dp(this,44)
             }
             is ViewGroup -> {
                 for (i in 0 until view.childCount) applyTheme(view.getChildAt(i))
@@ -171,7 +173,7 @@ class MainActivity : Activity() {
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v1.6.1-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.6.2-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
     }
 
@@ -356,7 +358,7 @@ class MainActivity : Activity() {
                 else -> showRooms()
             }
         })
-        root.addView(label("v1.6.1-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.6.2-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
         // Keep references for chat updates.
         roomChatList = chatList
@@ -551,7 +553,7 @@ class MainActivity : Activity() {
                 else -> showHome()
             }
         })
-        root.addView(label("v1.6.1-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.6.2-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
 
         loadSongs("trending hindi songs")
