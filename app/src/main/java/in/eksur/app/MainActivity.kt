@@ -156,7 +156,7 @@ class MainActivity : Activity() {
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v1.4.1-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.5.0-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
     }
 
@@ -341,7 +341,7 @@ class MainActivity : Activity() {
                 else -> showRooms()
             }
         })
-        root.addView(label("v1.4.1-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.5.0-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
         // Keep references for chat updates.
         roomChatList = chatList
@@ -451,6 +451,9 @@ class MainActivity : Activity() {
             addView(chips)
         }
         root.addView(chipScroll)
+        root.addView(label("Made for you", 19f, Color.WHITE, bold = true).apply {
+            setPadding(4, 28, 0, 12)
+        })
 
         listView = ListView(this).apply {
             divider = null
@@ -515,7 +518,7 @@ class MainActivity : Activity() {
         }
         controls.addView(controlBtn(likeButton))
         controls.addView(controlBtn(Button(this).apply {
-            text = "Lyrics"
+            text = "♪"
             setOnClickListener { showLyrics() }
         }))
         playerCard.addView(controls)
@@ -528,7 +531,7 @@ class MainActivity : Activity() {
                 else -> showHome()
             }
         })
-        root.addView(label("v1.4.1-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.5.0-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
 
         loadSongs("trending hindi songs")
