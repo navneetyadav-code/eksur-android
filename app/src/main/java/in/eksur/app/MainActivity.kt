@@ -69,7 +69,13 @@ class MainActivity : Activity() {
         when (view) {
             is Button -> {
                 view.isAllCaps = false
-                if (view.tag == "play-circle") {
+                view.minHeight = 0; view.minimumHeight = 0
+                if (view.tag == "chip" || view.tag == "mini-control") {
+                    view.setTextColor(if (view.tag == "chip") Color.WHITE else Ui.TEXT)
+                    view.background = if (view.tag == "chip")
+                        Ui.glassCard(Ui.dp(this,16).toFloat(), Ui.GLASS_LIGHT) else null
+                    view.setPadding(Ui.dp(this,12), 0, Ui.dp(this,12), 0)
+                } else if (view.tag == "play-circle") {
                     view.setTextColor(Color.BLACK)
                     view.background = android.graphics.drawable.GradientDrawable().apply {
                         shape = android.graphics.drawable.GradientDrawable.OVAL
@@ -165,7 +171,7 @@ class MainActivity : Activity() {
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v1.6.0-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.6.1-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
     }
 
@@ -350,7 +356,7 @@ class MainActivity : Activity() {
                 else -> showRooms()
             }
         })
-        root.addView(label("v1.6.0-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.6.1-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
         // Keep references for chat updates.
         roomChatList = chatList
@@ -426,9 +432,10 @@ class MainActivity : Activity() {
         val searchRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val searchBox = EditText(this).apply {
             hint = "Search songs…"
+            textSize = 15f
             setTextColor(Color.WHITE)
             setHintTextColor(Color.parseColor("#7d8a99"))
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            layoutParams = LinearLayout.LayoutParams(0, Ui.dp(this@MainActivity,44), 1f)
         }
         val searchButton = Button(this).apply {
             text = "Search"
@@ -451,7 +458,11 @@ class MainActivity : Activity() {
         )) {
             chips.addView(Button(this).apply {
                 text = chipLabel
+                tag = "chip"
                 textSize = 13f
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this@MainActivity,32)
+                ).apply { setMargins(0, Ui.dp(this@MainActivity,8), Ui.dp(this@MainActivity,8), 0) }
                 setOnClickListener { loadSongs(chipQuery) }
             })
         }
@@ -498,15 +509,15 @@ class MainActivity : Activity() {
                 }
             })
         }
-        playerCard.addView(seekBar)
+        // Seek lives in the full player; mini player stays compact.
         val controls = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
         fun controlBtn(b: Button): Button = b.apply {
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-                .apply { setMargins(6, 0, 6, 0) }
-            minWidth = 0
+            tag = "mini-control"
+            layoutParams = LinearLayout.LayoutParams(0, Ui.dp(this@MainActivity,40), 1f)
+            minWidth = 0; minimumWidth = 0
         }
         controls.addView(controlBtn(Button(this).apply {
             text = "⏮"
@@ -540,7 +551,7 @@ class MainActivity : Activity() {
                 else -> showHome()
             }
         })
-        root.addView(label("v1.6.0-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.6.1-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
 
         loadSongs("trending hindi songs")

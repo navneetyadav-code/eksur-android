@@ -140,3 +140,5 @@ Dark-only, green accent, readable grey secondary text.
 Music-first home; no podcast/audiobook clutter.
 
 - 2026-12-30 12:11 IST watchdog restart (1.6.0-ui): dp() helper (raw px was root cause of oversized cards), track row 56dp, thumb 44dp/6dp radius, title 16sp bold, artist 14sp, section 23sp, home 16dp padding, mini-player compact 8dp radius, full-player art 300dp + 60dp green circle play, CI screenshot KVM enable (emulator boot timeout root cause).
+
+- 1.6.1-ui: search 44dp, chips 32dp, mini-player seek removed (full player keeps seek), mini controls 40dp transparent — screenshot showed search/chips/controls oversized, list squeezed.
