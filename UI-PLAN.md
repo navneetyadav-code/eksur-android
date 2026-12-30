@@ -15,7 +15,7 @@ Emuly phone with screenshot before claiming done.
 - [x] Batch 7: padding rhythm 16dp
 - [x] Batch 8: bottom nav fixed height
 - [x] Batch 9: version label tiny
-- [ ] Batch 10: safe bottom inset
+- [x] Batch 10: safe bottom inset
 
 ## Now-playing card
 - [x] Batch 11: glass card container
@@ -26,8 +26,8 @@ Emuly phone with screenshot before claiming done.
 - [x] Batch 16: icon controls row
 - [x] Batch 17: like heart state
 - [x] Batch 18: lyrics chip
-- [ ] Batch 19: hidden until playing
-- [ ] Batch 20: tap card expands later
+- [x] Batch 19: hidden until playing
+- [x] Batch 20: tap card expands later
 
 ## Browse chips
 - [x] Batch 21: chip row scroll
@@ -39,7 +39,7 @@ Emuly phone with screenshot before claiming done.
 - [x] Batch 27: Romantic chip
 - [x] Batch 28: active chip sky
 - [x] Batch 29: chip tap loads
-- [ ] Batch 30: browse tab resets
+- [x] Batch 30: browse tab resets
 
 ## Artwork
 - [x] Batch 31: memory cache
@@ -50,7 +50,7 @@ Emuly phone with screenshot before claiming done.
 - [ ] Batch 36: small decode size
 - [x] Batch 37: cache eviction
 - [ ] Batch 38: error placeholder
-- [ ] Batch 39: now-playing art
+- [x] Batch 39: now-playing art
 - [ ] Batch 40: notification art later
 
 ## Rooms
@@ -153,3 +153,4 @@ Music-first home; no podcast/audiobook clutter.
 
 - 1.10.0-ui: chat bubbles (name 12sp sky bold, text 15sp, glass 16dp radius), send pill green 48dp, input pill, empty chat state, code uppercase+8 max, chat hidden until in room, room code status line.
 - 1.11.0-ui: player seek times 12sp, art full-width 320dp, title 22sp/artist 15sp, controls 48-56dp transparent, empty-chat visibility root-cause fix (ListView emptyView overrode GONE).
+- 1.12.0-ui: scrollable Spotify home (mini-player+nav pinned), Jump back in 56dp tiles 2-per-row from recent plays, Trending now section, rows manual in scroll (list no longer squeezed to 2 rows).

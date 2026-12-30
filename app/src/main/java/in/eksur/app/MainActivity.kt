@@ -50,6 +50,8 @@ class MainActivity : Activity() {
     private val ticker = android.os.Handler(android.os.Looper.getMainLooper())
     private lateinit var listView: ListView
     private lateinit var shelfRow: LinearLayout
+    private lateinit var songRows: LinearLayout
+    private lateinit var jumpBack: LinearLayout
     private var songs: List<Song> = emptyList()
     private val io = Executors.newSingleThreadExecutor()
     private lateinit var api: ApiClient
@@ -159,7 +161,7 @@ class MainActivity : Activity() {
                 } else {
                     songs = found
                     populateShelf(found)
-                    listView.adapter = SongAdapter(found)
+                    populateRows(found)
                     playSong(found.first())
                 }
             }
@@ -508,11 +510,19 @@ class MainActivity : Activity() {
             setPadding(Ui.dp(this@MainActivity,16), Ui.dp(this@MainActivity,24), Ui.dp(this@MainActivity,16), Ui.dp(this@MainActivity,8))
             setBackgroundColor(Color.parseColor("#05060f"))
         }
-        root.addView(label("EkSur", 26f, Color.WHITE, bold = true))
-        root.addView(label("Ek sur, sab saath · Solo", 13f, Color.parseColor("#53bdeb")))
+        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(android.widget.ScrollView(this).apply {
+            isVerticalScrollBarEnabled = false
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
+            )
+            addView(content)
+        })
+        content.addView(label("EkSur", 26f, Color.WHITE, bold = true))
+        content.addView(label("Ek sur, sab saath · Solo", 13f, Color.parseColor("#53bdeb")))
         status = label("Loading songs…", 13f, Color.parseColor("#9aa7b4"))
         status.setPadding(0, Ui.dp(this,4), 0, Ui.dp(this,4))
-        root.addView(status)
+        content.addView(status)
 
         val searchBox = EditText(this).apply {
             hint = "Search songs"
@@ -532,7 +542,7 @@ class MainActivity : Activity() {
                 } else false
             }
         }
-        root.addView(searchBox)
+        content.addView(searchBox)
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         for ((chipLabel, chipQuery) in listOf(
             "Trending" to "trending hindi songs",
@@ -557,14 +567,17 @@ class MainActivity : Activity() {
             isHorizontalScrollBarEnabled = false
             addView(chips)
         }
-        root.addView(chipScroll)
-        root.addView(label("Made for you", 23f, Color.WHITE, bold = true).apply {
+        content.addView(chipScroll)
+        jumpBack = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        content.addView(jumpBack)
+        populateJumpBack()
+        content.addView(label("Made for you", 23f, Color.WHITE, bold = true).apply {
             setPadding(0, Ui.dp(this@MainActivity,16), 0, Ui.dp(this@MainActivity,8))
         })
         // Spotify shelf: 150dp square tiles, 16dp gap, 8dp radius;
         // next tile peeks at the edge to cue horizontal scroll.
         shelfRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        root.addView(android.widget.HorizontalScrollView(this).apply {
+        content.addView(android.widget.HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -572,15 +585,11 @@ class MainActivity : Activity() {
             addView(shelfRow)
         })
 
-        listView = ListView(this).apply {
-            divider = null
-            dividerHeight = 0
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
-            )
-            setOnItemClickListener { _, _, position, _ -> songs.getOrNull(position)?.let { playSong(it) } }
-        }
-        root.addView(listView)
+        content.addView(label("Trending now", 23f, Color.WHITE, bold = true).apply {
+            setPadding(0, Ui.dp(this@MainActivity,8), 0, Ui.dp(this@MainActivity,4))
+        })
+        songRows = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        content.addView(songRows)
 
         val playerCard = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -844,6 +853,80 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun recentSongs(): List<Song> {
+        val raw = getSharedPreferences("eksur_app", MODE_PRIVATE).getString("recent", "") ?: ""
+        if (raw.isBlank()) return emptyList()
+        return runCatching {
+            val arr = org.json.JSONArray(raw)
+            (0 until arr.length()).map {
+                val o = arr.getJSONObject(it)
+                Song(o.getString("id"), o.getString("title"), o.getString("artist"),
+                    o.optString("image").ifBlank { null })
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    private fun saveRecent(song: Song) {
+        val list = (listOf(song) + recentSongs().filter { it.id != song.id }).take(6)
+        val arr = org.json.JSONArray()
+        list.forEach { arr.put(org.json.JSONObject()
+            .put("id", it.id).put("title", it.title).put("artist", it.artist)
+            .put("image", it.image ?: "")) }
+        getSharedPreferences("eksur_app", MODE_PRIVATE).edit()
+            .putString("recent", arr.toString()).apply()
+    }
+
+    /** Spotify Jump back in: small familiar tiles, 2 per row. */
+    private fun populateJumpBack() {
+        if (!::jumpBack.isInitialized) return
+        jumpBack.removeAllViews()
+        val recent = recentSongs()
+        if (recent.isEmpty()) return
+        jumpBack.addView(label("Jump back in", 23f, Color.WHITE, bold = true).apply {
+            setPadding(0, Ui.dp(this@MainActivity,16), 0, Ui.dp(this@MainActivity,8))
+        })
+        recent.chunked(2).forEach { pair ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            pair.forEach { song ->
+                val tile = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    background = Ui.glassCard(Ui.dp(this@MainActivity,6).toFloat(), Ui.GLASS_LIGHT)
+                    layoutParams = LinearLayout.LayoutParams(0, Ui.dp(this@MainActivity,56), 1f)
+                        .apply { setMargins(0, 0, Ui.dp(this@MainActivity,8), Ui.dp(this@MainActivity,8)) }
+                    setOnClickListener { playSong(song) }
+                }
+                val art = android.widget.ImageView(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(Ui.dp(this@MainActivity,56), Ui.dp(this@MainActivity,56))
+                    scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                    clipToOutline = true
+                }
+                loadArt(art, song.image)
+                tile.addView(art)
+                tile.addView(label(song.title, 14f, Color.WHITE, bold = true).apply {
+                    maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END
+                    setPadding(Ui.dp(this@MainActivity,10), 0, Ui.dp(this@MainActivity,6), 0)
+                })
+                row.addView(tile)
+            }
+            if (pair.size == 1) row.addView(android.view.View(this).apply {
+                layoutParams = LinearLayout.LayoutParams(0, Ui.dp(this@MainActivity,56), 1f)
+            })
+            jumpBack.addView(row)
+        }
+    }
+
+    private fun populateRows(found: List<Song>) {
+        if (!::songRows.isInitialized) return
+        songRows.removeAllViews()
+        val adapter = SongAdapter(found)
+        found.indices.forEach { i ->
+            val row = adapter.getView(i, null, songRows)
+            row.setOnClickListener { playSong(found[i]) }
+            songRows.addView(row)
+        }
+    }
+
     private fun loadSongs(query: String) {
         status.text = "Loading…"
         io.execute {
@@ -856,7 +939,7 @@ class MainActivity : Activity() {
                 result.onSuccess { found ->
                     songs = found
                     populateShelf(found)
-                    listView.adapter = SongAdapter(found)
+                    populateRows(found)
                     status.text = if (found.isEmpty()) "No songs found" else ""
                 }.onFailure {
                     status.text = "Could not load songs. Check connection."
@@ -925,6 +1008,7 @@ class MainActivity : Activity() {
 
     private fun playSong(song: Song) {
         currentSong = song
+        saveRecent(song)
         status.text = "Resolving ${song.title}…"
         io.execute {
             val url = runCatching { api.resolve(song) }.getOrNull()
