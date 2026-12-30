@@ -49,10 +49,10 @@ object Ui {
             isAllCaps = false
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
-                cornerRadius = 60f
+                cornerRadius = dp(context,24).toFloat()
                 setColor(GREEN)
             }
-            setPadding(48, 28, 48, 28)
+            setPadding(dp(context,16), dp(context,12), dp(context,16), dp(context,12))
             setOnClickListener { onClick() }
         }
 
@@ -62,8 +62,8 @@ object Ui {
             textSize = 15f
             setTextColor(TEXT)
             isAllCaps = false
-            background = glassCard(60f, GLASS_LIGHT)
-            setPadding(40, 24, 40, 24)
+            background = glassCard(dp(context,24).toFloat(), GLASS_LIGHT)
+            setPadding(dp(context,16), dp(context,12), dp(context,16), dp(context,12))
             setOnClickListener { onClick() }
         }
 
@@ -72,12 +72,12 @@ object Ui {
         textSize = 16f
         setTextColor(TEXT)
         setHintTextColor(MUTED)
-        background = glassCard(28f)
-        setPadding(44, 34, 44, 34)
+        background = glassCard(dp(context,12).toFloat())
+        setPadding(dp(context,16), dp(context,12), dp(context,16), dp(context,12))
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { setMargins(0, 12, 0, 12) }
+        ).apply { setMargins(0, dp(context,6), 0, dp(context,6)) }
     }
 
     fun title(context: Context, value: String, size: Float = 32f): TextView =

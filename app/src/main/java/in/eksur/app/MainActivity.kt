@@ -77,6 +77,15 @@ class MainActivity : Activity() {
                     view.background = if (view.tag == "chip")
                         Ui.glassCard(Ui.dp(this,16).toFloat(), Ui.GLASS_LIGHT) else null
                     view.setPadding(Ui.dp(this,12), 0, Ui.dp(this,12), 0)
+                } else if (view.tag == "primary") {
+                    view.setTextColor(Color.BLACK)
+                    view.setTypeface(view.typeface, android.graphics.Typeface.BOLD)
+                    view.background = android.graphics.drawable.GradientDrawable().apply {
+                        shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                        cornerRadius = Ui.dp(this@MainActivity, 24).toFloat()
+                        setColor(Ui.GREEN)
+                    }
+                    view.setPadding(Ui.dp(this,14), 0, Ui.dp(this,14), 0)
                 } else if (view.tag == "play-circle") {
                     view.setTextColor(Color.BLACK)
                     view.background = android.graphics.drawable.GradientDrawable().apply {
@@ -107,6 +116,12 @@ class MainActivity : Activity() {
         applyTheme(root)
         return root
     }
+
+    /** Spotify-compact form control: full width, fixed dp height. */
+    private fun formParams(heightDp: Int, topDp: Int = 8) =
+        LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, heightDp)
+        ).apply { setMargins(0, Ui.dp(this@MainActivity, topDp), 0, 0) }
 
     private var backAction: (() -> Unit)? = null
 
@@ -156,10 +171,10 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(64, 200, 64, 64)
+            setPadding(Ui.dp(this,24), Ui.dp(this,72), Ui.dp(this,24), Ui.dp(this,24))
             setBackgroundColor(Color.parseColor("#05060f"))
         }
-        root.addView(label("EkSur", 48f, Color.WHITE, bold = true))
+        root.addView(label("EkSur", 40f, Color.WHITE, bold = true))
         root.addView(label("Ek sur, sab saath", 18f, Color.parseColor("#53bdeb")))
         val intro = label(
             "\nListen alone in Solo mode,\nor create a Room with friends —\none tune, together.\n",
@@ -168,14 +183,16 @@ class MainActivity : Activity() {
         intro.gravity = Gravity.CENTER
         root.addView(intro)
         root.addView(Button(this).apply {
+            tag = "primary"; textSize = 16f; layoutParams = formParams(52, 16)
             text = "Continue as guest"
             setOnClickListener { markOnboarded(); showHome() }
         })
         root.addView(Button(this).apply {
+            textSize = 15f; layoutParams = formParams(52)
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v1.7.1-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.8.0-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
     }
 
@@ -183,12 +200,13 @@ class MainActivity : Activity() {
         backAction = { showOnboarding() }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(64, 200, 64, 64)
+            setPadding(Ui.dp(this,24), Ui.dp(this,72), Ui.dp(this,24), Ui.dp(this,24))
             setBackgroundColor(Color.parseColor("#05060f"))
         }
-        root.addView(label("Login", 36f, Color.WHITE, bold = true))
+        root.addView(label("Login", 28f, Color.WHITE, bold = true))
         root.addView(label("Same account as the website", 15f, Color.parseColor("#9aa7b4")))
         val email = EditText(this).apply {
+            layoutParams = formParams(52, 16); textSize = 16f
             hint = "Email"
             setTextColor(Color.WHITE)
             setHintTextColor(Color.parseColor("#7d8a99"))
@@ -196,6 +214,7 @@ class MainActivity : Activity() {
                 android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
         }
         val password = EditText(this).apply {
+            layoutParams = formParams(52); textSize = 16f
             hint = "Password"
             setTextColor(Color.WHITE)
             setHintTextColor(Color.parseColor("#7d8a99"))
@@ -207,6 +226,7 @@ class MainActivity : Activity() {
         root.addView(password)
         root.addView(message)
         root.addView(Button(this).apply {
+            tag = "primary"; textSize = 16f; layoutParams = formParams(52, 12)
             text = "Login"
             setOnClickListener {
                 val e = email.text.toString().trim()
@@ -231,6 +251,7 @@ class MainActivity : Activity() {
             }
         })
         root.addView(Button(this).apply {
+            textSize = 15f; layoutParams = formParams(48)
             text = "Back"
             setOnClickListener { showOnboarding() }
         })
@@ -244,25 +265,27 @@ class MainActivity : Activity() {
         backAction = { roomClient?.disconnect(); roomClient = null; showHome() }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(48, 96, 48, 32)
+            setPadding(Ui.dp(this,16), Ui.dp(this,24), Ui.dp(this,16), Ui.dp(this,8))
             setBackgroundColor(Color.parseColor("#05060f"))
         }
-        root.addView(label("Rooms", 32f, Color.WHITE, bold = true))
+        root.addView(label("Rooms", 24f, Color.WHITE, bold = true))
         root.addView(label("Create a room or join with a code", 15f, Color.parseColor("#9aa7b4")))
         val roomStatus = label("", 15f, Color.parseColor("#53bdeb"))
         root.addView(roomStatus)
         val nameBox = EditText(this).apply {
+            layoutParams = formParams(48, 12); textSize = 15f
             hint = "Room name"
             setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#7d8a99"))
         }
         val codeBox = EditText(this).apply {
+            layoutParams = formParams(48, 16); textSize = 15f
             hint = "Room code (to join)"
             setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#7d8a99"))
         }
         nameBox.tag = "room-form"
         root.addView(nameBox)
         root.addView(Button(this).apply {
-            tag = "room-form"
+            tag = "primary"; textSize = 15f; layoutParams = formParams(48)
             text = "Create room"
             setOnClickListener {
                 if (!isEnabled) return@setOnClickListener
@@ -282,7 +305,7 @@ class MainActivity : Activity() {
                             rootView?.let { rv ->
                                 for (i in 0 until rv.childCount) {
                                     val child = rv.getChildAt(i)
-                                    if (child.tag == "room-form") child.isEnabled = true
+                                    if (child.tag == "room-form" || child.tag == "primary") child.isEnabled = true
                                 }
                             }
                         }
@@ -294,7 +317,7 @@ class MainActivity : Activity() {
         codeBox.tag = "room-form"
         root.addView(codeBox)
         root.addView(Button(this).apply {
-            tag = "room-form"
+            tag = "room-form"; textSize = 15f; layoutParams = formParams(48)
             text = "Join room"
             setOnClickListener {
                 if (!isEnabled) return@setOnClickListener
@@ -314,7 +337,7 @@ class MainActivity : Activity() {
                             rootView?.let { rv ->
                                 for (i in 0 until rv.childCount) {
                                     val child = rv.getChildAt(i)
-                                    if (child.tag == "room-form") child.isEnabled = true
+                                    if (child.tag == "room-form" || child.tag == "primary") child.isEnabled = true
                                 }
                             }
                         }
@@ -348,6 +371,7 @@ class MainActivity : Activity() {
         })
         root.addView(chatRow)
         root.addView(Button(this).apply {
+            textSize = 15f; layoutParams = formParams(48)
             text = "Back to Solo"
             setOnClickListener {
                 roomClient?.disconnect(); roomClient = null
@@ -360,7 +384,6 @@ class MainActivity : Activity() {
                 else -> showRooms()
             }
         })
-        root.addView(label("v1.7.1-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
         // Keep references for chat updates.
         roomChatList = chatList
@@ -396,7 +419,7 @@ class MainActivity : Activity() {
                                 tv.text = chatLines[p]
                                 tv.setTextColor(Color.WHITE)
                                 tv.textSize = 16f
-                                tv.setPadding(16, 16, 16, 16)
+                                tv.setPadding(Ui.dp(this@MainActivity,12), Ui.dp(this@MainActivity,8), Ui.dp(this@MainActivity,12), Ui.dp(this@MainActivity,8))
                                 return tv
                             }
                         }
@@ -573,7 +596,7 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(64, 120, 64, 48)
+            setPadding(Ui.dp(this,24), Ui.dp(this,32), Ui.dp(this,24), Ui.dp(this,16))
         }
         val art = android.widget.ImageView(this).apply {
             layoutParams = LinearLayout.LayoutParams(Ui.dp(this@MainActivity,300), Ui.dp(this@MainActivity,300))
@@ -598,7 +621,7 @@ class MainActivity : Activity() {
             }
         }
         root.addView(label(song?.title ?: "Nothing playing", 26f, Color.WHITE, bold = true).apply {
-            setPadding(0, 48, 0, 8); gravity = Gravity.CENTER
+            setPadding(0, Ui.dp(this,16), 0, Ui.dp(this,4)); gravity = Gravity.CENTER
             maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END
         })
         root.addView(label(song?.artist ?: "", 17f, Color.parseColor("#9aa7b4")).apply {
@@ -908,7 +931,7 @@ class MainActivity : Activity() {
                 val tv = TextView(this).apply {
                     this.text = text ?: "Lyrics not found for this song."
                     setTextColor(Color.WHITE); textSize = 17f
-                    setPadding(64, 96, 64, 64)
+                    setPadding(Ui.dp(this,24), Ui.dp(this,32), Ui.dp(this,24), Ui.dp(this,24))
                     setBackgroundColor(Color.parseColor("#05060f"))
                 }
                 view.addView(tv)

@@ -55,9 +55,9 @@ Emuly phone with screenshot before claiming done.
 
 ## Rooms
 - [x] Batch 41: bottom nav on rooms
-- [ ] Batch 42: glass form card
-- [ ] Batch 43: create primary green
-- [ ] Batch 44: join glass
+- [x] Batch 42: glass form card
+- [x] Batch 43: create primary green
+- [x] Batch 44: join glass
 - [ ] Batch 45: code uppercase
 - [ ] Batch 46: chat bubbles
 - [ ] Batch 47: send pill
@@ -90,13 +90,13 @@ Emuly phone with screenshot before claiming done.
 - [x] Batch 70: no Hinglish
 
 ## Login
-- [ ] Batch 71: glass card
-- [ ] Batch 72: email pill
-- [ ] Batch 73: password pill
+- [x] Batch 71: glass card
+- [x] Batch 72: email pill
+- [x] Batch 73: password pill
 - [ ] Batch 74: show password later
 - [ ] Batch 75: error red small
-- [ ] Batch 76: login primary
-- [ ] Batch 77: back glass
+- [x] Batch 76: login primary
+- [x] Batch 77: back glass
 - [ ] Batch 78: keyboard types
 - [ ] Batch 79: autofill hints
 - [ ] Batch 80: loading state
@@ -146,3 +146,5 @@ Music-first home; no podcast/audiobook clutter.
 - 1.7.0-ui (watchdog 12:41 IST): single-row 64dp mini-player (44dp art, title 15sp bold, artist 13sp, like+play 44dp; prev/next/lyrics in full player), full-width 44dp search (IME search, no Search button), chips no default min-width, header compact, bottom nav fixed 56dp, home version label removed. CI screenshot job still emulator-boot failing (KVM step cannot push: OAuth token lacks workflow scope); build job + Emuly screenshot are the proof.
 
 - 1.7.1-ui: home version label actually removed, mini-player artwork from media metadata artworkUri (survives restart), fetch-once guard.
+
+- 1.8.0-ui (watchdog 13:11 IST, loop stalled 24 min): Rooms/Login/Onboarding raw-px padding -> dp (16/24dp), titles 24/28/40sp, inputs 48-52dp, full-width 48-52dp buttons, green primary (Create room/Login/Guest), rooms version label removed, player/lyrics/chat dp padding, Ui.kt button/input dp. Next: shelf tiles 150dp / chat bubbles.
