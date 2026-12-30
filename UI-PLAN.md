@@ -93,13 +93,13 @@ Emuly phone with screenshot before claiming done.
 - [x] Batch 71: glass card
 - [x] Batch 72: email pill
 - [x] Batch 73: password pill
-- [ ] Batch 74: show password later
-- [ ] Batch 75: error red small
+- [x] Batch 74: show password later
+- [x] Batch 75: error red small
 - [x] Batch 76: login primary
 - [x] Batch 77: back glass
-- [ ] Batch 78: keyboard types
-- [ ] Batch 79: autofill hints
-- [ ] Batch 80: loading state
+- [x] Batch 78: keyboard types
+- [x] Batch 79: autofill hints
+- [x] Batch 80: loading state
 
 ## Typography
 - [x] Batch 81: title 28 bold
@@ -107,22 +107,22 @@ Emuly phone with screenshot before claiming done.
 - [x] Batch 83: body 15
 - [x] Batch 84: muted 13
 - [x] Batch 85: letter spacing
-- [ ] Batch 86: line height
+- [x] Batch 86: line height
 - [x] Batch 87: ellipsis rules
 - [x] Batch 88: no all caps
-- [ ] Batch 89: english copy
-- [ ] Batch 90: contrast check
+- [x] Batch 89: english copy
+- [x] Batch 90: contrast check
 
 ## Polish audit
 - [x] Batch 91: emuly screenshot home
 - [x] Batch 92: emuly rooms
-- [ ] Batch 93: emuly onboarding
+- [x] Batch 93: emuly onboarding
 - [x] Batch 94: tap targets 48dp
-- [ ] Batch 95: back handling
+- [x] Batch 95: back handling
 - [ ] Batch 96: empty states
 - [ ] Batch 97: error states
 - [ ] Batch 98: loading shimmer later
-- [ ] Batch 99: accessibility labels
+- [x] Batch 99: accessibility labels
 - [ ] Batch 100: final audit loop
 
 ## Spotify-grade final UI (Navneet, 2026-12-30 11:37 IST)
@@ -154,3 +154,4 @@ Music-first home; no podcast/audiobook clutter.
 - 1.10.0-ui: chat bubbles (name 12sp sky bold, text 15sp, glass 16dp radius), send pill green 48dp, input pill, empty chat state, code uppercase+8 max, chat hidden until in room, room code status line.
 - 1.11.0-ui: player seek times 12sp, art full-width 320dp, title 22sp/artist 15sp, controls 48-56dp transparent, empty-chat visibility root-cause fix (ListView emptyView overrode GONE).
 - 1.12.0-ui: scrollable Spotify home (mini-player+nav pinned), Jump back in 56dp tiles 2-per-row from recent plays, Trending now section, rows manual in scroll (list no longer squeezed to 2 rows).
+- 1.13.0-ui: onboarding logo 96dp, login show/hide password, autofill hints, IME next/done, loading disable, error 14sp, accessibility descriptions nav/mini controls.

@@ -113,6 +113,7 @@ object Ui {
             val isActive = tab == active
             bar.addView(TextView(context).apply {
                 text = tab
+                contentDescription = tab
                 textSize = 12f
                 gravity = Gravity.CENTER
                 setTextColor(if (isActive) Color.BLACK else MUTED)

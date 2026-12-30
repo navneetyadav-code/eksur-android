@@ -177,9 +177,15 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(Ui.dp(this@MainActivity,24), Ui.dp(this@MainActivity,72), Ui.dp(this@MainActivity,24), Ui.dp(this@MainActivity,24))
+            setPadding(Ui.dp(this@MainActivity,24), Ui.dp(this@MainActivity,56), Ui.dp(this@MainActivity,24), Ui.dp(this@MainActivity,24))
             setBackgroundColor(Color.parseColor("#05060f"))
         }
+        root.addView(android.widget.ImageView(this).apply {
+            setImageResource(R.mipmap.ic_launcher)
+            contentDescription = "EkSur logo"
+            layoutParams = LinearLayout.LayoutParams(Ui.dp(this@MainActivity,96), Ui.dp(this@MainActivity,96))
+                .apply { setMargins(0, 0, 0, Ui.dp(this@MainActivity,16)) }
+        })
         root.addView(label("EkSur", 40f, Color.WHITE, bold = true))
         root.addView(label("Ek sur, sab saath", 18f, Color.parseColor("#53bdeb")))
         val intro = label(
@@ -221,6 +227,8 @@ class MainActivity : Activity() {
             setHintTextColor(Color.parseColor("#7d8a99"))
             inputType = android.text.InputType.TYPE_CLASS_TEXT or
                 android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_NEXT
+            if (Build.VERSION.SDK_INT >= 26) autofillHints = arrayOf(android.view.View.AUTOFILL_HINT_EMAIL_ADDRESS)
         }
         val password = EditText(this).apply {
             layoutParams = formParams(52); textSize = 16f
@@ -229,10 +237,28 @@ class MainActivity : Activity() {
             setHintTextColor(Color.parseColor("#7d8a99"))
             inputType = android.text.InputType.TYPE_CLASS_TEXT or
                 android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+            if (Build.VERSION.SDK_INT >= 26) autofillHints = arrayOf(android.view.View.AUTOFILL_HINT_PASSWORD)
         }
-        val message = label("", 15f, Color.parseColor("#ff8a80"))
+        val message = label("", 14f, Color.parseColor("#ff8a80")).apply { setPadding(0, Ui.dp(this@MainActivity,8), 0, 0) }
         root.addView(email)
         root.addView(password)
+        root.addView(Button(this).apply {
+            tag = "mini-control"; text = "Show password"; textSize = 14f
+            setTextColor(Ui.ACCENT)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this@MainActivity,44)
+            )
+            setOnClickListener {
+                val hidden = password.inputType and
+                    android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD != 0
+                password.inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                    if (hidden) android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                    else android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+                text = if (hidden) "Hide password" else "Show password"
+                password.setSelection(password.text.length)
+            }
+        })
         root.addView(message)
         root.addView(Button(this).apply {
             tag = "primary"; textSize = 16f; layoutParams = formParams(52, 12)
@@ -245,6 +271,7 @@ class MainActivity : Activity() {
                     return@setOnClickListener
                 }
                 message.text = "Logging in…"
+                isEnabled = false; text = "Logging in…"
                 io.execute {
                     val ok = runCatching { api.loginEmail(e, p) }.getOrDefault(false)
                     runOnUiThread {
@@ -254,6 +281,15 @@ class MainActivity : Activity() {
                             showHome()
                         } else {
                             message.text = "Login failed. Check email and password."
+                            val rootView = message.parent as? ViewGroup
+                            rootView?.let { rv ->
+                                for (i in 0 until rv.childCount) {
+                                    val child = rv.getChildAt(i)
+                                    if (child is Button && child.tag == "primary") {
+                                        child.isEnabled = true; child.text = "Login"
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -641,12 +677,12 @@ class MainActivity : Activity() {
             minWidth = 0; minimumWidth = 0
         }
         likeButton = Button(this).apply {
-            text = "♡"
+            text = "♡"; contentDescription = "Like song"
             setOnClickListener { likeCurrent() }
         }
         playerCard.addView(controlBtn(likeButton))
         playPause = Button(this).apply {
-            text = "▶"
+            text = "▶"; contentDescription = "Play or pause"
             setOnClickListener { togglePlay() }
         }
         playerCard.addView(controlBtn(playPause))
