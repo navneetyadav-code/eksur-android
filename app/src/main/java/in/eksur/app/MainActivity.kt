@@ -69,9 +69,18 @@ class MainActivity : Activity() {
         when (view) {
             is Button -> {
                 view.isAllCaps = false
-                view.setTextColor(Color.WHITE)
-                view.background = Ui.glassCard(56f, Ui.GLASS_LIGHT)
-                view.setPadding(20, 18, 20, 18)
+                if (view.tag == "play-circle") {
+                    view.setTextColor(Color.BLACK)
+                    view.background = android.graphics.drawable.GradientDrawable().apply {
+                        shape = android.graphics.drawable.GradientDrawable.OVAL
+                        setColor(Ui.GREEN)
+                    }
+                    view.setPadding(0, 0, 0, 0)
+                } else {
+                    view.setTextColor(Color.WHITE)
+                    view.background = Ui.glassCard(Ui.dp(this,28).toFloat(), Ui.GLASS_LIGHT)
+                    view.setPadding(Ui.dp(this,14), Ui.dp(this,8), Ui.dp(this,14), Ui.dp(this,8))
+                }
             }
             is EditText -> {
                 view.background = Ui.glassCard(28f)
@@ -156,7 +165,7 @@ class MainActivity : Activity() {
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v1.5.0-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.6.0-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
     }
 
@@ -341,7 +350,7 @@ class MainActivity : Activity() {
                 else -> showRooms()
             }
         })
-        root.addView(label("v1.5.0-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.6.0-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
         // Keep references for chat updates.
         roomChatList = chatList
@@ -405,10 +414,10 @@ class MainActivity : Activity() {
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(48, 96, 48, 32)
+            setPadding(Ui.dp(this@MainActivity,16), Ui.dp(this@MainActivity,40), Ui.dp(this@MainActivity,16), Ui.dp(this@MainActivity,12))
             setBackgroundColor(Color.parseColor("#05060f"))
         }
-        root.addView(label("EkSur", 30f, Color.WHITE, bold = true))
+        root.addView(label("EkSur", 28f, Color.WHITE, bold = true))
         root.addView(label("Ek sur, sab saath · Solo", 15f, Color.parseColor("#53bdeb")))
         status = label("Loading songs…", 15f, Color.parseColor("#9aa7b4"))
         status.setPadding(0, 8, 0, 8)
@@ -451,8 +460,8 @@ class MainActivity : Activity() {
             addView(chips)
         }
         root.addView(chipScroll)
-        root.addView(label("Made for you", 19f, Color.WHITE, bold = true).apply {
-            setPadding(4, 28, 0, 12)
+        root.addView(label("Made for you", 23f, Color.WHITE, bold = true).apply {
+            setPadding(0, Ui.dp(this@MainActivity,20), 0, Ui.dp(this@MainActivity,8))
         })
 
         listView = ListView(this).apply {
@@ -467,8 +476,8 @@ class MainActivity : Activity() {
 
         val playerCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = Ui.glassCard(36f, Ui.GLASS)
-            setPadding(36, 24, 36, 20)
+            background = Ui.glassCard(Ui.dp(this@MainActivity,8).toFloat(), Ui.GLASS)
+            setPadding(Ui.dp(this@MainActivity,12), Ui.dp(this@MainActivity,10), Ui.dp(this@MainActivity,12), Ui.dp(this@MainActivity,8))
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { setMargins(0, 16, 0, 0) }
@@ -531,7 +540,7 @@ class MainActivity : Activity() {
                 else -> showHome()
             }
         })
-        root.addView(label("v1.5.0-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.6.0-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
 
         loadSongs("trending hindi songs")
@@ -549,9 +558,9 @@ class MainActivity : Activity() {
             setPadding(64, 120, 64, 48)
         }
         val art = android.widget.ImageView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(720, 720)
+            layoutParams = LinearLayout.LayoutParams(Ui.dp(this@MainActivity,300), Ui.dp(this@MainActivity,300))
             scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
-            background = Ui.glassCard(48f, Ui.GLASS_LIGHT)
+            background = Ui.glassCard(Ui.dp(this@MainActivity,8).toFloat(), Ui.GLASS_LIGHT)
             clipToOutline = true
         }
         root.addView(art)
@@ -612,7 +621,9 @@ class MainActivity : Activity() {
         })
         playPause = Button(this).apply {
             text = if (controller?.isPlaying == true) "⏸" else "▶"
-            textSize = 30f
+            textSize = 24f
+            tag = "play-circle"
+            layoutParams = LinearLayout.LayoutParams(Ui.dp(this@MainActivity,60), Ui.dp(this@MainActivity,60))
             setOnClickListener { togglePlay() }
         }
         row.addView(playPause)
@@ -681,12 +692,13 @@ class MainActivity : Activity() {
             val row = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(18, 16, 18, 16)
+                minimumHeight = Ui.dp(this@MainActivity, 56)
+                setPadding(Ui.dp(this@MainActivity,4), Ui.dp(this@MainActivity,6), Ui.dp(this@MainActivity,4), Ui.dp(this@MainActivity,6))
             }
             val art = android.widget.ImageView(this@MainActivity).apply {
-                layoutParams = LinearLayout.LayoutParams(120, 120)
+                layoutParams = LinearLayout.LayoutParams(Ui.dp(this@MainActivity,44), Ui.dp(this@MainActivity,44))
                 scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
-                background = Ui.glassCard(24f, Ui.GLASS_LIGHT)
+                background = Ui.glassCard(Ui.dp(this@MainActivity,6).toFloat(), Ui.GLASS_LIGHT)
                 clipToOutline = true
             }
             row.addView(art)
@@ -707,18 +719,19 @@ class MainActivity : Activity() {
             }
             val texts = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(28, 0, 0, 0)
+                setPadding(Ui.dp(this@MainActivity,12), 0, 0, 0)
             }
             texts.addView(TextView(this@MainActivity).apply {
                 text = song.title
                 textSize = 16f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
                 setTextColor(Color.WHITE)
                 maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.END
             })
             texts.addView(TextView(this@MainActivity).apply {
                 text = song.artist
-                textSize = 13f
+                textSize = 14f
                 setTextColor(Color.parseColor("#9aa7b4"))
                 maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.END

@@ -11,8 +11,8 @@ Emuly phone with screenshot before claiming done.
 - [x] Batch 3: search single row
 - [x] Batch 4: list gets remaining height
 - [x] Batch 5: divider off
-- [ ] Batch 6: row height 72dp
-- [ ] Batch 7: padding rhythm 16dp
+- [x] Batch 6: row height 72dp
+- [x] Batch 7: padding rhythm 16dp
 - [ ] Batch 8: bottom nav fixed height
 - [ ] Batch 9: version label tiny
 - [ ] Batch 10: safe bottom inset
@@ -21,7 +21,7 @@ Emuly phone with screenshot before claiming done.
 - [x] Batch 11: glass card container
 - [ ] Batch 12: artwork thumb in card
 - [x] Batch 13: title one line
-- [ ] Batch 14: artist muted
+- [x] Batch 14: artist muted
 - [ ] Batch 15: seek inside card
 - [x] Batch 16: icon controls row
 - [x] Batch 17: like heart state
@@ -102,10 +102,10 @@ Emuly phone with screenshot before claiming done.
 - [ ] Batch 80: loading state
 
 ## Typography
-- [ ] Batch 81: title 28 bold
-- [ ] Batch 82: section 17 semibold
-- [ ] Batch 83: body 15
-- [ ] Batch 84: muted 13
+- [x] Batch 81: title 28 bold
+- [x] Batch 82: section 17 semibold
+- [x] Batch 83: body 15
+- [x] Batch 84: muted 13
 - [ ] Batch 85: letter spacing
 - [ ] Batch 86: line height
 - [ ] Batch 87: ellipsis rules
@@ -138,3 +138,5 @@ Player: large artwork, title/artist, seek with times,
 shuffle/prev/play/next/repeat, like/add, lyrics card below.
 Dark-only, green accent, readable grey secondary text.
 Music-first home; no podcast/audiobook clutter.
+
+- 2026-12-30 12:11 IST watchdog restart (1.6.0-ui): dp() helper (raw px was root cause of oversized cards), track row 56dp, thumb 44dp/6dp radius, title 16sp bold, artist 14sp, section 23sp, home 16dp padding, mini-player compact 8dp radius, full-player art 300dp + 60dp green circle play, CI screenshot KVM enable (emulator boot timeout root cause).

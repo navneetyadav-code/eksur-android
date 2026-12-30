@@ -23,6 +23,11 @@ object Ui {
     val TEXT = Color.WHITE
     val MUTED = Color.parseColor("#9aa7b4")
 
+    /** Density-independent size in px. All layout sizes go through
+     *  this — raw px made cards oversized/inconsistent per device. */
+    fun dp(context: Context, value: Int): Int =
+        (value * context.resources.displayMetrics.density).toInt()
+
     fun background(): GradientDrawable = GradientDrawable(
         GradientDrawable.Orientation.TOP_BOTTOM,
         intArrayOf(Color.parseColor("#0a1230"), BG, BG)
@@ -99,7 +104,7 @@ object Ui {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             background = glassCard(64f, GLASS_LIGHT)
-            setPadding(16, 14, 16, 14)
+            setPadding(dp(context,8), dp(context,6), dp(context,8), dp(context,6))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -109,7 +114,7 @@ object Ui {
             val isActive = tab == active
             bar.addView(TextView(context).apply {
                 text = tab
-                textSize = 14f
+                textSize = 12f
                 gravity = Gravity.CENTER
                 setTextColor(if (isActive) Color.BLACK else MUTED)
                 if (isActive) {
@@ -120,7 +125,7 @@ object Ui {
                     }
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
                 }
-                setPadding(8, 22, 8, 22)
+                setPadding(dp(context,4), dp(context,8), dp(context,4), dp(context,8))
                 layoutParams = LinearLayout.LayoutParams(
                     0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
                 )
