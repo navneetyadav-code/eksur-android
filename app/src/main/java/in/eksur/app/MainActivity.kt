@@ -47,6 +47,7 @@ class MainActivity : Activity() {
     private var seeking = false
     private val ticker = android.os.Handler(android.os.Looper.getMainLooper())
     private lateinit var listView: ListView
+    private lateinit var shelfRow: LinearLayout
     private var songs: List<Song> = emptyList()
     private val io = Executors.newSingleThreadExecutor()
     private lateinit var api: ApiClient
@@ -155,6 +156,7 @@ class MainActivity : Activity() {
                     status.text = "Could not open that link."
                 } else {
                     songs = found
+                    populateShelf(found)
                     listView.adapter = SongAdapter(found)
                     playSong(found.first())
                 }
@@ -192,7 +194,10 @@ class MainActivity : Activity() {
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v1.8.1-ui", 12f, Color.parseColor("#5c6a78")))
+        val version = runCatching {
+            packageManager.getPackageInfo(packageName, 0).versionName
+        }.getOrNull() ?: ""
+        root.addView(label("v$version", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
     }
 
@@ -501,7 +506,17 @@ class MainActivity : Activity() {
         }
         root.addView(chipScroll)
         root.addView(label("Made for you", 23f, Color.WHITE, bold = true).apply {
-            setPadding(0, Ui.dp(this@MainActivity,16), 0, Ui.dp(this@MainActivity,6))
+            setPadding(0, Ui.dp(this@MainActivity,16), 0, Ui.dp(this@MainActivity,8))
+        })
+        // Spotify shelf: 150dp square tiles, 16dp gap, 8dp radius;
+        // next tile peeks at the edge to cue horizontal scroll.
+        shelfRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        root.addView(android.widget.HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, 0, 0, Ui.dp(this@MainActivity,12)) }
+            addView(shelfRow)
         })
 
         listView = ListView(this).apply {
@@ -631,7 +646,7 @@ class MainActivity : Activity() {
             max = 1000
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(0, 48, 0, 0) }
+            ).apply { setMargins(0, Ui.dp(this@MainActivity,16), 0, 0) }
             setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(sb: android.widget.SeekBar?, p: Int, fromUser: Boolean) {}
                 override fun onStartTrackingTouch(sb: android.widget.SeekBar?) { seeking = true }
@@ -704,6 +719,59 @@ class MainActivity : Activity() {
         refreshLike()
     }
 
+    /** Load artwork into [view] from cache or network, once per URL. */
+    private fun loadArt(view: android.widget.ImageView, imageUrl: String?) {
+        if (imageUrl.isNullOrBlank() || view.tag == imageUrl) return
+        view.tag = imageUrl
+        val cached = artCache.get(imageUrl)
+        if (cached != null) { view.setImageBitmap(cached); return }
+        io.execute {
+            val bmp = runCatching {
+                val conn = java.net.URL(imageUrl).openConnection()
+                conn.connectTimeout = 5000; conn.readTimeout = 5000
+                android.graphics.BitmapFactory.decodeStream(conn.getInputStream())
+            }.getOrNull()
+            if (bmp != null) {
+                artCache.put(imageUrl, bmp)
+                runOnUiThread { if (view.tag == imageUrl) view.setImageBitmap(bmp) }
+            }
+        }
+    }
+
+    /** Spotify shelf tiles from the first loaded songs. */
+    private fun populateShelf(found: List<Song>) {
+        if (!::shelfRow.isInitialized) return
+        shelfRow.removeAllViews()
+        for (song in found.take(8)) {
+            val tile = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    Ui.dp(this@MainActivity,150), ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { setMargins(0, 0, Ui.dp(this@MainActivity,16), 0) }
+                setOnClickListener { playSong(song) }
+            }
+            val art = android.widget.ImageView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    Ui.dp(this@MainActivity,150), Ui.dp(this@MainActivity,150)
+                )
+                scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                background = Ui.glassCard(Ui.dp(this@MainActivity,8).toFloat(), Ui.GLASS_LIGHT)
+                clipToOutline = true
+                contentDescription = song.title
+            }
+            loadArt(art, song.image)
+            tile.addView(art)
+            tile.addView(label(song.title, 15f, Color.WHITE, bold = true).apply {
+                maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
+                setPadding(0, Ui.dp(this@MainActivity,8), 0, 0)
+            })
+            tile.addView(label(song.artist, 13f, Color.parseColor("#9aa7b4")).apply {
+                maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
+            })
+            shelfRow.addView(tile)
+        }
+    }
+
     private fun loadSongs(query: String) {
         status.text = "Loading…"
         io.execute {
@@ -715,6 +783,7 @@ class MainActivity : Activity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 result.onSuccess { found ->
                     songs = found
+                    populateShelf(found)
                     listView.adapter = SongAdapter(found)
                     status.text = if (found.isEmpty()) "No songs found" else ""
                 }.onFailure {

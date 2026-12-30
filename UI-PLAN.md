@@ -148,3 +148,5 @@ Music-first home; no podcast/audiobook clutter.
 - 1.7.1-ui: home version label actually removed, mini-player artwork from media metadata artworkUri (survives restart), fetch-once guard.
 
 - 1.8.0-ui (watchdog 13:11 IST, loop stalled 24 min): Rooms/Login/Onboarding raw-px padding -> dp (16/24dp), titles 24/28/40sp, inputs 48-52dp, full-width 48-52dp buttons, green primary (Create room/Login/Guest), rooms version label removed, player/lyrics/chat dp padding, Ui.kt button/input dp. Next: shelf tiles 150dp / chat bubbles.
+
+- 1.9.0-ui (watchdog 13:41 IST, loop stalled 24 min): Spotify shelf under Made for you — 150dp square tiles, 16dp gap, 8dp radius, card title 15sp bold, artist 13sp grey, tap tile plays, next tile peeks; loadArt() helper; player seek margin raw-px -> 16dp; onboarding version label now reads package version (no stale hardcode). Next: chat bubbles / hide chat until in room, safe bottom inset.
