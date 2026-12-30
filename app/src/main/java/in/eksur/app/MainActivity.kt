@@ -154,7 +154,7 @@ class MainActivity : Activity() {
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v1.2.0-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.2.1-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
     }
 
@@ -333,7 +333,7 @@ class MainActivity : Activity() {
                 showHome()
             }
         })
-        root.addView(label("v1.2.0-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.2.1-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
         // Keep references for chat updates.
         roomChatList = chatList
@@ -408,7 +408,7 @@ class MainActivity : Activity() {
 
         val searchRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val searchBox = EditText(this).apply {
-            hint = "Search songs, artists…"
+            hint = "Search songs…"
             setTextColor(Color.WHITE)
             setHintTextColor(Color.parseColor("#7d8a99"))
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
@@ -457,7 +457,7 @@ class MainActivity : Activity() {
             setOnClickListener { controller?.seekToPreviousMediaItem() }
         })
         playPause = Button(this).apply {
-            text = "▶ Play"
+            text = "▶"
             setOnClickListener { togglePlay() }
         }
         controls.addView(playPause)
@@ -466,7 +466,7 @@ class MainActivity : Activity() {
             setOnClickListener { controller?.seekToNextMediaItem() }
         })
         likeButton = Button(this).apply {
-            text = "♡ Like"
+            text = "♡"
             setOnClickListener { likeCurrent() }
         }
         controls.addView(likeButton)
@@ -482,7 +482,7 @@ class MainActivity : Activity() {
                 else -> showHome()
             }
         })
-        root.addView(label("v1.2.0-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.2.1-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
 
         loadSongs("trending hindi songs")
@@ -734,7 +734,7 @@ class MainActivity : Activity() {
         val prefs = getSharedPreferences("eksur_taste", MODE_PRIVATE)
         val profile = `in`.eksur.core.TasteStore.decode(prefs.getString("profile", "") ?: "")
         val liked = id != null && (profile.trackScores[id] ?: 0.0) > 0
-        likeButton.text = if (liked) "♥ Liked" else "♡ Like"
+        likeButton.text = if (liked) "♥" else "♡"
     }
 
     private fun refresh() {
