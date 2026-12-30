@@ -606,7 +606,7 @@ class MainActivity : Activity() {
         row.addView(Button(this).apply {
             text = "⏮"; textSize = 22f
             setOnClickListener { controller?.seekToPreviousMediaItem() }
-        }))
+        })
         playPause = Button(this).apply {
             text = if (controller?.isPlaying == true) "⏸" else "▶"
             textSize = 30f
