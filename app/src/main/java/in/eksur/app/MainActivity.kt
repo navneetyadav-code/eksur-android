@@ -77,7 +77,7 @@ class MainActivity : Activity() {
                 view.background = Ui.glassCard(28f)
                 view.setPadding(44, 34, 44, 34)
             }
-            is LinearLayout -> {
+            is ViewGroup -> {
                 for (i in 0 until view.childCount) applyTheme(view.getChildAt(i))
             }
         }
@@ -156,7 +156,7 @@ class MainActivity : Activity() {
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v1.4.0-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.4.1-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
     }
 
@@ -341,7 +341,7 @@ class MainActivity : Activity() {
                 else -> showRooms()
             }
         })
-        root.addView(label("v1.4.0-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.4.1-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
         // Keep references for chat updates.
         roomChatList = chatList
@@ -491,28 +491,33 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        controls.addView(Button(this).apply {
+        fun controlBtn(b: Button): Button = b.apply {
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                .apply { setMargins(6, 0, 6, 0) }
+            minWidth = 0
+        }
+        controls.addView(controlBtn(Button(this).apply {
             text = "⏮"
             setOnClickListener { controller?.seekToPreviousMediaItem() }
-        })
+        }))
         playPause = Button(this).apply {
             text = "▶"
             setOnClickListener { togglePlay() }
         }
-        controls.addView(playPause)
-        controls.addView(Button(this).apply {
+        controls.addView(controlBtn(playPause))
+        controls.addView(controlBtn(Button(this).apply {
             text = "⏭"
             setOnClickListener { controller?.seekToNextMediaItem() }
-        })
+        }))
         likeButton = Button(this).apply {
             text = "♡"
             setOnClickListener { likeCurrent() }
         }
-        controls.addView(likeButton)
-        controls.addView(Button(this).apply {
+        controls.addView(controlBtn(likeButton))
+        controls.addView(controlBtn(Button(this).apply {
             text = "Lyrics"
             setOnClickListener { showLyrics() }
-        })
+        }))
         playerCard.addView(controls)
         playerCard.setOnClickListener { showPlayer() }
         root.addView(playerCard)
@@ -523,7 +528,7 @@ class MainActivity : Activity() {
                 else -> showHome()
             }
         })
-        root.addView(label("v1.4.0-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.4.1-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
 
         loadSongs("trending hindi songs")
@@ -601,7 +606,7 @@ class MainActivity : Activity() {
         row.addView(Button(this).apply {
             text = "⏮"; textSize = 22f
             setOnClickListener { controller?.seekToPreviousMediaItem() }
-        })
+        }))
         playPause = Button(this).apply {
             text = if (controller?.isPlaying == true) "⏸" else "▶"
             textSize = 30f
