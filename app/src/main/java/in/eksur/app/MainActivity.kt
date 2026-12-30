@@ -62,6 +62,31 @@ class MainActivity : Activity() {
         handleShareIntent(intent)
     }
 
+    /** Website-matched theme: glass cards, pill buttons, gradient bg. */
+    private fun applyTheme(view: android.view.View) {
+        when (view) {
+            is Button -> {
+                view.isAllCaps = false
+                view.setTextColor(Color.WHITE)
+                view.background = Ui.glassCard(56f, Ui.GLASS_LIGHT)
+                view.setPadding(40, 24, 40, 24)
+            }
+            is EditText -> {
+                view.background = Ui.glassCard(28f)
+                view.setPadding(44, 34, 44, 34)
+            }
+            is LinearLayout -> {
+                for (i in 0 until view.childCount) applyTheme(view.getChildAt(i))
+            }
+        }
+    }
+
+    private fun themed(root: LinearLayout): LinearLayout {
+        root.background = Ui.background()
+        applyTheme(root)
+        return root
+    }
+
     private var backAction: (() -> Unit)? = null
 
     @Deprecated("Deprecated in Java")
@@ -129,8 +154,8 @@ class MainActivity : Activity() {
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v1.0.0-stage8", 12f, Color.parseColor("#5c6a78")))
-        setContentView(root)
+        root.addView(label("v1.1.0-ui", 12f, Color.parseColor("#5c6a78")))
+        setContentView(themed(root))
     }
 
     private fun showLogin() {
@@ -188,7 +213,7 @@ class MainActivity : Activity() {
             text = "Back"
             setOnClickListener { showOnboarding() }
         })
-        setContentView(root)
+        setContentView(themed(root))
     }
 
     private var roomClient: RoomClient? = null
@@ -308,8 +333,8 @@ class MainActivity : Activity() {
                 showHome()
             }
         })
-        root.addView(label("v1.0.0-stage8", 12f, Color.parseColor("#5c6a78")))
-        setContentView(root)
+        root.addView(label("v1.1.0-ui", 12f, Color.parseColor("#5c6a78")))
+        setContentView(themed(root))
         // Keep references for chat updates.
         roomChatList = chatList
         roomStatusView = roomStatus
@@ -454,8 +479,15 @@ class MainActivity : Activity() {
             setOnClickListener { showLyrics() }
         })
         root.addView(controls)
-        root.addView(label("v1.0.0-stage8", 12f, Color.parseColor("#5c6a78")))
-        setContentView(root)
+        root.addView(Ui.bottomNav(this, "Home") { tab ->
+            when (tab) {
+                "Rooms", "Chat" -> showRooms()
+                "Browse" -> loadSongs("trending hindi songs")
+                else -> showHome()
+            }
+        })
+        root.addView(label("v1.1.0-ui", 12f, Color.parseColor("#5c6a78")))
+        setContentView(themed(root))
 
         loadSongs("trending hindi songs")
     }

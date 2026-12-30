@@ -1,0 +1,132 @@
+package `in`.eksur.app
+
+import android.content.Context
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
+
+/**
+ * EkSur visual language, matched to the website: dark frosted glass
+ * cards on a deep blue-black background, sky-blue accent, green play
+ * action, rounded corners, compact bottom navigation.
+ */
+object Ui {
+    val BG = Color.parseColor("#05060f")
+    val GLASS = Color.parseColor("#141a2e")
+    val GLASS_LIGHT = Color.parseColor("#1c2440")
+    val ACCENT = Color.parseColor("#53bdeb")
+    val GREEN = Color.parseColor("#1db954")
+    val TEXT = Color.WHITE
+    val MUTED = Color.parseColor("#9aa7b4")
+
+    fun background(): GradientDrawable = GradientDrawable(
+        GradientDrawable.Orientation.TOP_BOTTOM,
+        intArrayOf(Color.parseColor("#0a1230"), BG, BG)
+    )
+
+    fun glassCard(radius: Float = 36f, fill: Int = GLASS): GradientDrawable =
+        GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = radius
+            setColor(fill)
+            setStroke(2, Color.parseColor("#26304f"))
+        }
+
+    fun primaryButton(context: Context, label: String, onClick: () -> Unit): Button =
+        Button(context).apply {
+            text = label
+            textSize = 16f
+            setTextColor(Color.BLACK)
+            isAllCaps = false
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 60f
+                setColor(GREEN)
+            }
+            setPadding(48, 28, 48, 28)
+            setOnClickListener { onClick() }
+        }
+
+    fun glassButton(context: Context, label: String, onClick: () -> Unit): Button =
+        Button(context).apply {
+            text = label
+            textSize = 15f
+            setTextColor(TEXT)
+            isAllCaps = false
+            background = glassCard(60f, GLASS_LIGHT)
+            setPadding(40, 24, 40, 24)
+            setOnClickListener { onClick() }
+        }
+
+    fun input(context: Context, hintText: String): EditText = EditText(context).apply {
+        hint = hintText
+        textSize = 16f
+        setTextColor(TEXT)
+        setHintTextColor(MUTED)
+        background = glassCard(28f)
+        setPadding(44, 34, 44, 34)
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { setMargins(0, 12, 0, 12) }
+    }
+
+    fun title(context: Context, value: String, size: Float = 32f): TextView =
+        TextView(context).apply {
+            text = value
+            textSize = size
+            setTextColor(TEXT)
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }
+
+    fun subtitle(context: Context, value: String): TextView = TextView(context).apply {
+        text = value
+        textSize = 15f
+        setTextColor(MUTED)
+    }
+
+    /** Compact pill bottom navigation like the website. */
+    fun bottomNav(
+        context: Context,
+        active: String,
+        onSelect: (String) -> Unit
+    ): LinearLayout {
+        val bar = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            background = glassCard(64f, GLASS_LIGHT)
+            setPadding(16, 14, 16, 14)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, 20, 0, 0) }
+        }
+        for (tab in listOf("Home", "Browse", "Rooms", "Chat")) {
+            val isActive = tab == active
+            bar.addView(TextView(context).apply {
+                text = tab
+                textSize = 15f
+                gravity = Gravity.CENTER
+                setTextColor(if (isActive) Color.BLACK else MUTED)
+                if (isActive) {
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = 48f
+                        setColor(ACCENT)
+                    }
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                }
+                setPadding(36, 22, 36, 22)
+                layoutParams = LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
+                )
+                setOnClickListener { onSelect(tab) }
+            })
+        }
+        return bar
+    }
+}
