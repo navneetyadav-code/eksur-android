@@ -13,13 +13,13 @@ Emuly phone with screenshot before claiming done.
 - [x] Batch 5: divider off
 - [x] Batch 6: row height 72dp
 - [x] Batch 7: padding rhythm 16dp
-- [ ] Batch 8: bottom nav fixed height
-- [ ] Batch 9: version label tiny
+- [x] Batch 8: bottom nav fixed height
+- [x] Batch 9: version label tiny
 - [ ] Batch 10: safe bottom inset
 
 ## Now-playing card
 - [x] Batch 11: glass card container
-- [ ] Batch 12: artwork thumb in card
+- [x] Batch 12: artwork thumb in card
 - [x] Batch 13: title one line
 - [x] Batch 14: artist muted
 - [ ] Batch 15: seek inside card
@@ -38,7 +38,7 @@ Emuly phone with screenshot before claiming done.
 - [x] Batch 26: Lo-fi chip
 - [x] Batch 27: Romantic chip
 - [x] Batch 28: active chip sky
-- [ ] Batch 29: chip tap loads
+- [x] Batch 29: chip tap loads
 - [ ] Batch 30: browse tab resets
 
 ## Artwork
@@ -142,3 +142,5 @@ Music-first home; no podcast/audiobook clutter.
 - 2026-12-30 12:11 IST watchdog restart (1.6.0-ui): dp() helper (raw px was root cause of oversized cards), track row 56dp, thumb 44dp/6dp radius, title 16sp bold, artist 14sp, section 23sp, home 16dp padding, mini-player compact 8dp radius, full-player art 300dp + 60dp green circle play, CI screenshot KVM enable (emulator boot timeout root cause).
 
 - 1.6.1-ui: search 44dp, chips 32dp, mini-player seek removed (full player keeps seek), mini controls 40dp transparent — screenshot showed search/chips/controls oversized, list squeezed.
+
+- 1.7.0-ui (watchdog 12:41 IST): single-row 64dp mini-player (44dp art, title 15sp bold, artist 13sp, like+play 44dp; prev/next/lyrics in full player), full-width 44dp search (IME search, no Search button), chips no default min-width, header compact, bottom nav fixed 56dp, home version label removed. CI screenshot job still emulator-boot failing (KVM step cannot push: OAuth token lacks workflow scope); build job + Emuly screenshot are the proof.

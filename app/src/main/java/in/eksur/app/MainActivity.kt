@@ -39,6 +39,8 @@ class MainActivity : Activity() {
     private var controller: MediaController? = null
     private lateinit var status: TextView
     private lateinit var nowPlaying: TextView
+    private lateinit var miniArtist: TextView
+    private lateinit var miniArt: android.widget.ImageView
     private lateinit var playPause: Button
     private lateinit var likeButton: Button
     private lateinit var seekBar: android.widget.SeekBar
@@ -173,7 +175,7 @@ class MainActivity : Activity() {
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v1.6.2-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.7.0-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
     }
 
@@ -358,7 +360,7 @@ class MainActivity : Activity() {
                 else -> showRooms()
             }
         })
-        root.addView(label("v1.6.2-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.7.0-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
         // Keep references for chat updates.
         roomChatList = chatList
@@ -422,33 +424,34 @@ class MainActivity : Activity() {
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(Ui.dp(this@MainActivity,16), Ui.dp(this@MainActivity,40), Ui.dp(this@MainActivity,16), Ui.dp(this@MainActivity,12))
+            setPadding(Ui.dp(this@MainActivity,16), Ui.dp(this@MainActivity,24), Ui.dp(this@MainActivity,16), Ui.dp(this@MainActivity,8))
             setBackgroundColor(Color.parseColor("#05060f"))
         }
-        root.addView(label("EkSur", 28f, Color.WHITE, bold = true))
-        root.addView(label("Ek sur, sab saath · Solo", 15f, Color.parseColor("#53bdeb")))
-        status = label("Loading songs…", 15f, Color.parseColor("#9aa7b4"))
-        status.setPadding(0, 8, 0, 8)
+        root.addView(label("EkSur", 26f, Color.WHITE, bold = true))
+        root.addView(label("Ek sur, sab saath · Solo", 13f, Color.parseColor("#53bdeb")))
+        status = label("Loading songs…", 13f, Color.parseColor("#9aa7b4"))
+        status.setPadding(0, Ui.dp(this,4), 0, Ui.dp(this,4))
         root.addView(status)
 
-        val searchRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val searchBox = EditText(this).apply {
-            hint = "Search songs…"
+            hint = "Search songs"
             textSize = 15f
             setTextColor(Color.WHITE)
             setHintTextColor(Color.parseColor("#7d8a99"))
-            layoutParams = LinearLayout.LayoutParams(0, Ui.dp(this@MainActivity,44), 1f)
-        }
-        val searchButton = Button(this).apply {
-            text = "Search"
-            setOnClickListener {
-                val query = searchBox.text.toString().trim()
-                if (query.isNotEmpty()) loadSongs(query)
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
+            isSingleLine = true
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this@MainActivity,44)
+            )
+            setOnEditorActionListener { _, actionId, _ ->
+                if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) {
+                    val query = text.toString().trim()
+                    if (query.isNotEmpty()) loadSongs(query)
+                    true
+                } else false
             }
         }
-        searchRow.addView(searchBox)
-        searchRow.addView(searchButton)
-        root.addView(searchRow)
+        root.addView(searchBox)
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         for ((chipLabel, chipQuery) in listOf(
             "Trending" to "trending hindi songs",
@@ -462,6 +465,7 @@ class MainActivity : Activity() {
                 text = chipLabel
                 tag = "chip"
                 textSize = 13f
+                minWidth = 0; minimumWidth = 0
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this@MainActivity,32)
                 ).apply { setMargins(0, Ui.dp(this@MainActivity,8), Ui.dp(this@MainActivity,8), 0) }
@@ -474,7 +478,7 @@ class MainActivity : Activity() {
         }
         root.addView(chipScroll)
         root.addView(label("Made for you", 23f, Color.WHITE, bold = true).apply {
-            setPadding(0, Ui.dp(this@MainActivity,20), 0, Ui.dp(this@MainActivity,8))
+            setPadding(0, Ui.dp(this@MainActivity,16), 0, Ui.dp(this@MainActivity,6))
         })
 
         listView = ListView(this).apply {
@@ -488,17 +492,36 @@ class MainActivity : Activity() {
         root.addView(listView)
 
         val playerCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
             background = Ui.glassCard(Ui.dp(this@MainActivity,8).toFloat(), Ui.GLASS)
-            setPadding(Ui.dp(this@MainActivity,12), Ui.dp(this@MainActivity,10), Ui.dp(this@MainActivity,12), Ui.dp(this@MainActivity,8))
+            setPadding(Ui.dp(this@MainActivity,8), Ui.dp(this@MainActivity,8), Ui.dp(this@MainActivity,8), Ui.dp(this@MainActivity,8))
             layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(0, 16, 0, 0) }
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this@MainActivity,64)
+            ).apply { setMargins(0, Ui.dp(this@MainActivity,8), 0, 0) }
         }
-        nowPlaying = label("Nothing playing", 16f, Color.WHITE)
+        miniArt = android.widget.ImageView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(Ui.dp(this@MainActivity,44), Ui.dp(this@MainActivity,44))
+            scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+            background = Ui.glassCard(Ui.dp(this@MainActivity,6).toFloat(), Ui.GLASS_LIGHT)
+            clipToOutline = true
+        }
+        playerCard.addView(miniArt)
+        val miniTexts = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            setPadding(Ui.dp(this@MainActivity,10), 0, Ui.dp(this@MainActivity,4), 0)
+        }
+        nowPlaying = label("Nothing playing", 15f, Color.WHITE, bold = true)
         nowPlaying.maxLines = 1
         nowPlaying.ellipsize = android.text.TextUtils.TruncateAt.END
-        playerCard.addView(nowPlaying)
+        miniTexts.addView(nowPlaying)
+        miniArtist = label("Tap a song to play", 13f, Color.parseColor("#9aa7b4"))
+        miniArtist.maxLines = 1
+        miniArtist.ellipsize = android.text.TextUtils.TruncateAt.END
+        miniTexts.addView(miniArtist)
+        playerCard.addView(miniTexts)
+        // Seek lives in the full player; mini player stays one row.
         seekBar = android.widget.SeekBar(this).apply {
             max = 1000
             setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
@@ -511,39 +534,22 @@ class MainActivity : Activity() {
                 }
             })
         }
-        // Seek lives in the full player; mini player stays compact.
-        val controls = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-        }
         fun controlBtn(b: Button): Button = b.apply {
             tag = "mini-control"
-            layoutParams = LinearLayout.LayoutParams(0, Ui.dp(this@MainActivity,40), 1f)
+            textSize = 18f
+            layoutParams = LinearLayout.LayoutParams(Ui.dp(this@MainActivity,44), Ui.dp(this@MainActivity,44))
             minWidth = 0; minimumWidth = 0
         }
-        controls.addView(controlBtn(Button(this).apply {
-            text = "⏮"
-            setOnClickListener { controller?.seekToPreviousMediaItem() }
-        }))
-        playPause = Button(this).apply {
-            text = "▶"
-            setOnClickListener { togglePlay() }
-        }
-        controls.addView(controlBtn(playPause))
-        controls.addView(controlBtn(Button(this).apply {
-            text = "⏭"
-            setOnClickListener { controller?.seekToNextMediaItem() }
-        }))
         likeButton = Button(this).apply {
             text = "♡"
             setOnClickListener { likeCurrent() }
         }
-        controls.addView(controlBtn(likeButton))
-        controls.addView(controlBtn(Button(this).apply {
-            text = "♪"
-            setOnClickListener { showLyrics() }
-        }))
-        playerCard.addView(controls)
+        playerCard.addView(controlBtn(likeButton))
+        playPause = Button(this).apply {
+            text = "▶"
+            setOnClickListener { togglePlay() }
+        }
+        playerCard.addView(controlBtn(playPause))
         playerCard.setOnClickListener { showPlayer() }
         root.addView(playerCard)
         root.addView(Ui.bottomNav(this, "Home") { tab ->
@@ -553,7 +559,7 @@ class MainActivity : Activity() {
                 else -> showHome()
             }
         })
-        root.addView(label("v1.6.2-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.7.0-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
 
         loadSongs("trending hindi songs")
@@ -936,9 +942,16 @@ class MainActivity : Activity() {
         refreshLike()
         val c = controller ?: return
         val meta = c.currentMediaItem?.mediaMetadata
-        nowPlaying.text = if (meta?.title != null) {
-            "${meta.title} — ${meta.artist ?: ""}"
-        } else "Nothing playing"
+        if (::nowPlaying.isInitialized) {
+            nowPlaying.text = meta?.title?.toString() ?: "Nothing playing"
+        }
+        if (::miniArtist.isInitialized) {
+            miniArtist.text = meta?.artist?.toString() ?: "Tap a song to play"
+        }
+        val artUrl = currentSong?.image
+        if (::miniArt.isInitialized && !artUrl.isNullOrBlank()) {
+            artCache.get(artUrl)?.let { miniArt.setImageBitmap(it) }
+        }
         playPause.text = if (c.isPlaying) "⏸" else "▶"
     }
 

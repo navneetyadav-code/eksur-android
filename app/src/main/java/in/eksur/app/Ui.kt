@@ -106,9 +106,8 @@ object Ui {
             background = glassCard(64f, GLASS_LIGHT)
             setPadding(dp(context,8), dp(context,6), dp(context,8), dp(context,6))
             layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(0, 20, 0, 0) }
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(context,56)
+            ).apply { setMargins(0, dp(context,8), 0, 0) }
         }
         for (tab in listOf("Home", "Browse", "Rooms", "Chat")) {
             val isActive = tab == active
@@ -125,7 +124,7 @@ object Ui {
                     }
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
                 }
-                setPadding(dp(context,4), dp(context,8), dp(context,4), dp(context,8))
+                setPadding(dp(context,4), dp(context,6), dp(context,4), dp(context,6))
                 layoutParams = LinearLayout.LayoutParams(
                     0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
                 )
