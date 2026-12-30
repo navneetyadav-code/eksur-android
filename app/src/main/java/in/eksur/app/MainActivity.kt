@@ -526,10 +526,11 @@ class MainActivity : Activity() {
                 clipToOutline = true
             }
             row.addView(art)
-            if (song.image.isNotBlank()) {
+            val imageUrl = song.image
+            if (!imageUrl.isNullOrBlank()) {
                 io.execute {
                     val bmp = runCatching {
-                        val conn = java.net.URL(song.image).openConnection()
+                        val conn = java.net.URL(imageUrl).openConnection()
                         conn.connectTimeout = 5000; conn.readTimeout = 5000
                         android.graphics.BitmapFactory.decodeStream(conn.getInputStream())
                     }.getOrNull()
