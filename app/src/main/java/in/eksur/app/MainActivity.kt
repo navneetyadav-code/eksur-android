@@ -53,6 +53,7 @@ class MainActivity : Activity() {
     private lateinit var songRows: LinearLayout
     private lateinit var jumpBack: LinearLayout
     private var songs: List<Song> = emptyList()
+    private var lastQuery = "trending hindi songs"
     private val io = Executors.newSingleThreadExecutor()
     private lateinit var api: ApiClient
     private val artCache = android.util.LruCache<String, android.graphics.Bitmap>(64)
@@ -979,7 +980,27 @@ class MainActivity : Activity() {
     }
 
     private fun loadSongs(query: String) {
+        lastQuery = query
         status.text = "Loading…"
+        if (::songRows.isInitialized && songRows.childCount == 0) {
+            repeat(5) {
+                songRows.addView(LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    minimumHeight = Ui.dp(this@MainActivity, 56)
+                    setPadding(Ui.dp(this@MainActivity,4), Ui.dp(this@MainActivity,6), Ui.dp(this@MainActivity,4), Ui.dp(this@MainActivity,6))
+                    addView(android.view.View(this@MainActivity).apply {
+                        background = Ui.glassCard(Ui.dp(this@MainActivity,6).toFloat(), Ui.GLASS_LIGHT)
+                        layoutParams = LinearLayout.LayoutParams(Ui.dp(this@MainActivity,44), Ui.dp(this@MainActivity,44))
+                    })
+                    addView(android.view.View(this@MainActivity).apply {
+                        background = Ui.glassCard(Ui.dp(this@MainActivity,6).toFloat(), Ui.GLASS)
+                        layoutParams = LinearLayout.LayoutParams(Ui.dp(this@MainActivity,160), Ui.dp(this@MainActivity,14))
+                            .apply { setMargins(Ui.dp(this@MainActivity,12), 0, 0, 0) }
+                    })
+                })
+            }
+        }
         io.execute {
             val result = runCatching {
                 api.ensureGuestLogin()
@@ -991,9 +1012,12 @@ class MainActivity : Activity() {
                     songs = found
                     populateShelf(found)
                     populateRows(found)
-                    status.text = if (found.isEmpty()) "No songs found" else ""
+                    status.text = if (found.isEmpty())
+                        "No songs found. Try another search." else ""
                 }.onFailure {
-                    status.text = "Could not load songs. Check connection."
+                    if (::songRows.isInitialized) songRows.removeAllViews()
+                    status.text = "Could not load songs. Tap here to retry."
+                    status.setOnClickListener { loadSongs(lastQuery) }
                 }
             }
         }

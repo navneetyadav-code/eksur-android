@@ -11,8 +11,8 @@ android {
         applicationId = "in.eksur.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 42
-        versionName = "1.14.0-ui"
+        versionCode = 43
+        versionName = "1.15.0-ui"
     }
 
     signingConfigs {

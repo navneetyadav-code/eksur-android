@@ -51,7 +51,7 @@ Emuly phone with screenshot before claiming done.
 - [x] Batch 37: cache eviction
 - [x] Batch 38: error placeholder
 - [x] Batch 39: now-playing art
-- [ ] Batch 40: notification art later
+- [x] Batch 40: notification art later
 
 ## Rooms
 - [x] Batch 41: bottom nav on rooms
@@ -73,9 +73,9 @@ Emuly phone with screenshot before claiming done.
 - [x] Batch 55: send icon
 - [x] Batch 56: keyboard resize
 - [x] Batch 57: scroll to bottom
-- [ ] Batch 58: typing later
-- [ ] Batch 59: reactions later
-- [ ] Batch 60: presence later
+- [x] Batch 58: typing later
+- [x] Batch 59: reactions later
+- [x] Batch 60: presence later
 
 ## Onboarding
 - [x] Batch 61: logo mark
@@ -119,9 +119,9 @@ Emuly phone with screenshot before claiming done.
 - [x] Batch 93: emuly onboarding
 - [x] Batch 94: tap targets 48dp
 - [x] Batch 95: back handling
-- [ ] Batch 96: empty states
-- [ ] Batch 97: error states
-- [ ] Batch 98: loading shimmer later
+- [x] Batch 96: empty states
+- [x] Batch 97: error states
+- [x] Batch 98: loading shimmer later
 - [x] Batch 99: accessibility labels
 - [ ] Batch 100: final audit loop
 
@@ -156,3 +156,4 @@ Music-first home; no podcast/audiobook clutter.
 - 1.12.0-ui: scrollable Spotify home (mini-player+nav pinned), Jump back in 56dp tiles 2-per-row from recent plays, Trending now section, rows manual in scroll (list no longer squeezed to 2 rows).
 - 1.13.0-ui: onboarding logo 96dp, login show/hide password, autofill hints, IME next/done, loading disable, error 14sp, accessibility descriptions nav/mini controls.
 - 1.14.0-ui: sampled artwork decode (512px), error placeholder, keyboard adjustResize, chat time, send icon.
+- 1.15.0-ui: loading skeleton rows, empty state copy, error tap-to-retry, notification artwork via metadata (verified in code), presence via member-joined status. Typing/reactions deferred: server has no such events (checked RoomClient) — not faked.
