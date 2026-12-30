@@ -69,7 +69,7 @@ class MainActivity : Activity() {
                 view.isAllCaps = false
                 view.setTextColor(Color.WHITE)
                 view.background = Ui.glassCard(56f, Ui.GLASS_LIGHT)
-                view.setPadding(40, 24, 40, 24)
+                view.setPadding(20, 18, 20, 18)
             }
             is EditText -> {
                 view.background = Ui.glassCard(28f)
@@ -141,7 +141,7 @@ class MainActivity : Activity() {
         root.addView(label("EkSur", 48f, Color.WHITE, bold = true))
         root.addView(label("Ek sur, sab saath", 18f, Color.parseColor("#53bdeb")))
         val intro = label(
-            "\nAkele suno Solo mode me,\nya doston ke saath Room banakar —\nek hi sur, sab saath.\n",
+            "\nListen alone in Solo mode,\nor create a Room with friends —\none tune, together.\n",
             17f, Color.parseColor("#c7d2dc")
         )
         intro.gravity = Gravity.CENTER
@@ -154,7 +154,7 @@ class MainActivity : Activity() {
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v1.1.0-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.1.1-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
     }
 
@@ -333,7 +333,7 @@ class MainActivity : Activity() {
                 showHome()
             }
         })
-        root.addView(label("v1.1.0-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.1.1-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
         // Keep references for chat updates.
         roomChatList = chatList
@@ -405,10 +405,6 @@ class MainActivity : Activity() {
         status = label("Loading songs…", 15f, Color.parseColor("#9aa7b4"))
         status.setPadding(0, 24, 0, 16)
         root.addView(status)
-        root.addView(Button(this).apply {
-            text = "Rooms — listen together"
-            setOnClickListener { showRooms() }
-        })
 
         val searchRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val searchBox = EditText(this).apply {
@@ -486,7 +482,7 @@ class MainActivity : Activity() {
                 else -> showHome()
             }
         })
-        root.addView(label("v1.1.0-ui", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v1.1.1-ui", 12f, Color.parseColor("#5c6a78")))
         setContentView(themed(root))
 
         loadSongs("trending hindi songs")

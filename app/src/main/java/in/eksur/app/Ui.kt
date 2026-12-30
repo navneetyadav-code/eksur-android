@@ -109,7 +109,7 @@ object Ui {
             val isActive = tab == active
             bar.addView(TextView(context).apply {
                 text = tab
-                textSize = 15f
+                textSize = 14f
                 gravity = Gravity.CENTER
                 setTextColor(if (isActive) Color.BLACK else MUTED)
                 if (isActive) {
@@ -120,7 +120,7 @@ object Ui {
                     }
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
                 }
-                setPadding(36, 22, 36, 22)
+                setPadding(8, 22, 8, 22)
                 layoutParams = LinearLayout.LayoutParams(
                     0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
                 )
