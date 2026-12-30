@@ -59,6 +59,33 @@ class MainActivity : Activity() {
             return
         }
         showHome()
+        handleShareIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleShareIntent(intent)
+    }
+
+    private fun handleShareIntent(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_SEND) return
+        val shared = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
+        val url = Regex("https?://\\S+").find(shared)?.value ?: return
+        status.text = "Opening shared song…"
+        io.execute {
+            val found = runCatching { api.resolveLink(url) }.getOrDefault(emptyList())
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (found.isEmpty()) {
+                    status.text = "Could not open that link."
+                } else {
+                    songs = found
+                    listView.adapter = SongAdapter(found)
+                    playSong(found.first())
+                }
+            }
+        }
     }
 
     private fun markOnboarded() {
@@ -89,7 +116,7 @@ class MainActivity : Activity() {
             text = "Login with email"
             setOnClickListener { showLogin() }
         })
-        root.addView(label("v0.5.2-stage6", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v0.6.0-stage7", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
     }
 
@@ -266,7 +293,7 @@ class MainActivity : Activity() {
                 showHome()
             }
         })
-        root.addView(label("v0.5.2-stage6", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v0.6.0-stage7", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
         // Keep references for chat updates.
         roomChatList = chatList
@@ -406,8 +433,12 @@ class MainActivity : Activity() {
             setOnClickListener { likeCurrent() }
         }
         controls.addView(likeButton)
+        controls.addView(Button(this).apply {
+            text = "Lyrics"
+            setOnClickListener { showLyrics() }
+        })
         root.addView(controls)
-        root.addView(label("v0.5.2-stage6", 12f, Color.parseColor("#5c6a78")))
+        root.addView(label("v0.6.0-stage7", 12f, Color.parseColor("#5c6a78")))
         setContentView(root)
 
         loadSongs("trending hindi songs")
@@ -583,6 +614,33 @@ class MainActivity : Activity() {
         prefs.edit().putString("profile", `in`.eksur.core.TasteStore.encode(profile)).apply()
         status.text = "Liked ♥ Recommendations will learn this."
         refreshLike()
+    }
+
+    private fun showLyrics() {
+        val meta = controller?.currentMediaItem?.mediaMetadata
+        val title = meta?.title?.toString()
+        if (title == null) { status.text = "Play a song first."; return }
+        status.text = "Loading lyrics…"
+        io.execute {
+            val text = runCatching {
+                api.lyrics(title, meta.artist?.toString() ?: "")
+            }.getOrNull()
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                val view = android.widget.ScrollView(this)
+                val tv = TextView(this).apply {
+                    this.text = text ?: "Lyrics not found for this song."
+                    setTextColor(Color.WHITE); textSize = 17f
+                    setPadding(64, 96, 64, 64)
+                    setBackgroundColor(Color.parseColor("#05060f"))
+                }
+                view.addView(tv)
+                view.setBackgroundColor(Color.parseColor("#05060f"))
+                view.setOnClickListener { showHome() }
+                setContentView(view)
+                status.text = "Tap lyrics to go back"
+            }
+        }
     }
 
     private fun togglePlay() {

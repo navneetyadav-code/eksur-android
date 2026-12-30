@@ -125,6 +125,40 @@ class ApiClient(context: Context) {
         return parseResolve(body, BASE_URL)
     }
 
+    fun lyrics(title: String, artist: String): String? {
+        val path = "/api/lyrics?track=" + URLEncoder.encode(title, "UTF-8") +
+            "&artist=" + URLEncoder.encode(artist, "UTF-8")
+        val body = runCatching { get(path) }.getOrNull() ?: return null
+        val text = JSONObject(body).optString("lyrics")
+        return text.ifBlank { null }
+    }
+
+    /** YouTube/Spotify share link -> songs, via server resolve-link. */
+    fun resolveLink(url: String): List<Song> {
+        ensureGuestLogin()
+        val conn = open("/api/resolve-link", "POST")
+        conn.setRequestProperty("Content-Type", "application/json")
+        token()?.let { conn.setRequestProperty("Authorization", "Bearer $it") }
+        conn.doOutput = true
+        conn.outputStream.use {
+            it.write(JSONObject().put("url", url).toString().toByteArray())
+        }
+        val body = runCatching { conn.inputStream.bufferedReader().readText() }
+            .getOrNull() ?: return emptyList()
+        val json = runCatching { JSONObject(body) }.getOrNull() ?: return emptyList()
+        val tracks = json.optJSONArray("tracks") ?: json.optJSONArray("songs")
+        if (tracks != null) {
+            return parseSearch(JSONObject().put("tracks", tracks).toString())
+        }
+        // Single-song shape: {videoId, name, artist, image}
+        val id = json.optString("videoId")
+        if (id.isBlank()) return emptyList()
+        return listOf(
+            Song(id, json.optString("name").ifBlank { "Shared song" },
+                json.optString("artist"), json.optString("image").ifBlank { null })
+        )
+    }
+
     private fun get(path: String): String {
         val conn = open(path, "GET")
         token()?.let { conn.setRequestProperty("Authorization", "Bearer $it") }
