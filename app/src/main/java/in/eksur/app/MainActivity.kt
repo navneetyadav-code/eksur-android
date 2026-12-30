@@ -304,7 +304,7 @@ class MainActivity : Activity() {
     }
 
     private var roomClient: RoomClient? = null
-    private data class ChatLine(val name: String, val text: String)
+    private data class ChatLine(val name: String, val text: String, val time: String)
     private val chatLines = mutableListOf<ChatLine>()
 
     private fun showRooms() {
@@ -433,7 +433,7 @@ class MainActivity : Activity() {
         }
         chatRow.addView(chatBox)
         chatRow.addView(Button(this).apply {
-            tag = "primary"; text = "Send"; textSize = 15f
+            tag = "primary"; text = "➤"; textSize = 18f; contentDescription = "Send message"
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this@MainActivity,48)
             )
@@ -487,7 +487,9 @@ class MainActivity : Activity() {
                 override fun onChat(name: String, text: String) {
                     runOnUiThread {
                         if (isFinishing || isDestroyed) return@runOnUiThread
-                        chatLines += ChatLine(name, text)
+                        chatLines += ChatLine(name, text,
+                            java.text.SimpleDateFormat("h:mm a", java.util.Locale.ENGLISH)
+                                .format(java.util.Date()))
                         (roomChatList?.parent as? ViewGroup)?.let { rv ->
                             for (i in 0 until rv.childCount) {
                                 val child = rv.getChildAt(i)
@@ -513,7 +515,7 @@ class MainActivity : Activity() {
                                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
                                     )
                                 }
-                                bubble.addView(label(line.name, 12f, Ui.ACCENT, bold = true))
+                                bubble.addView(label("${line.name} · ${line.time}", 12f, Ui.ACCENT, bold = true))
                                 bubble.addView(label(line.text, 15f, Color.WHITE))
                                 wrap.addView(bubble)
                                 return wrap
@@ -725,7 +727,7 @@ class MainActivity : Activity() {
                 val bmp = runCatching {
                     val conn = java.net.URL(imageUrl).openConnection()
                     conn.connectTimeout = 5000; conn.readTimeout = 5000
-                    android.graphics.BitmapFactory.decodeStream(conn.getInputStream())
+                    decodeSampled(conn.getInputStream())
                 }.getOrNull()
                 if (bmp != null) {
                     artCache.put(imageUrl, bmp)
@@ -836,6 +838,18 @@ class MainActivity : Activity() {
         refreshLike()
     }
 
+    /** Decode artwork sampled to ~512px max — full-size decode of
+     *  every row was memory-heavy and slow (audit batch 35/36). */
+    private fun decodeSampled(input: java.io.InputStream): android.graphics.Bitmap? {
+        val bytes = input.readBytes()
+        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        var sample = 1
+        while (bounds.outWidth / (sample * 2) >= 512 && bounds.outHeight / (sample * 2) >= 512) sample *= 2
+        val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+        return android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+    }
+
     /** Load artwork into [view] from cache or network, once per URL. */
     private fun loadArt(view: android.widget.ImageView, imageUrl: String?) {
         if (imageUrl.isNullOrBlank() || view.tag == imageUrl) return
@@ -846,11 +860,12 @@ class MainActivity : Activity() {
             val bmp = runCatching {
                 val conn = java.net.URL(imageUrl).openConnection()
                 conn.connectTimeout = 5000; conn.readTimeout = 5000
-                android.graphics.BitmapFactory.decodeStream(conn.getInputStream())
+                decodeSampled(conn.getInputStream())
             }.getOrNull()
-            if (bmp != null) {
-                artCache.put(imageUrl, bmp)
-                runOnUiThread { if (view.tag == imageUrl) view.setImageBitmap(bmp) }
+            runOnUiThread {
+                if (view.tag != imageUrl) return@runOnUiThread
+                if (bmp != null) { artCache.put(imageUrl, bmp); view.setImageBitmap(bmp) }
+                else view.setImageDrawable(null) // glass placeholder stays
             }
         }
     }
@@ -1010,7 +1025,7 @@ class MainActivity : Activity() {
                     val bmp = runCatching {
                         val conn = java.net.URL(imageUrl).openConnection()
                         conn.connectTimeout = 5000; conn.readTimeout = 5000
-                        android.graphics.BitmapFactory.decodeStream(conn.getInputStream())
+                        decodeSampled(conn.getInputStream())
                     }.getOrNull()
                     if (bmp != null) {
                         artCache.put(imageUrl, bmp)
@@ -1245,7 +1260,7 @@ class MainActivity : Activity() {
                 val bmp = runCatching {
                     val conn = java.net.URL(artUrl).openConnection()
                     conn.connectTimeout = 5000; conn.readTimeout = 5000
-                    android.graphics.BitmapFactory.decodeStream(conn.getInputStream())
+                    decodeSampled(conn.getInputStream())
                 }.getOrNull()
                 if (bmp != null) {
                     artCache.put(artUrl, bmp)

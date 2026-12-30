@@ -46,10 +46,10 @@ Emuly phone with screenshot before claiming done.
 - [x] Batch 32: placeholder glass
 - [x] Batch 33: rounded corners
 - [x] Batch 34: no reload on scroll
-- [ ] Batch 35: decode off main
-- [ ] Batch 36: small decode size
+- [x] Batch 35: decode off main
+- [x] Batch 36: small decode size
 - [x] Batch 37: cache eviction
-- [ ] Batch 38: error placeholder
+- [x] Batch 38: error placeholder
 - [x] Batch 39: now-playing art
 - [ ] Batch 40: notification art later
 
@@ -62,16 +62,16 @@ Emuly phone with screenshot before claiming done.
 - [x] Batch 46: chat bubbles
 - [x] Batch 47: send pill
 - [x] Batch 48: room code chip
-- [ ] Batch 49: back via nav
+- [x] Batch 49: back via nav
 - [x] Batch 50: empty chat state
 
 ## Chat
 - [x] Batch 51: bubble left/right
 - [x] Batch 52: name muted small
-- [ ] Batch 53: time later
+- [x] Batch 53: time later
 - [x] Batch 54: input pill
-- [ ] Batch 55: send icon
-- [ ] Batch 56: keyboard resize
+- [x] Batch 55: send icon
+- [x] Batch 56: keyboard resize
 - [x] Batch 57: scroll to bottom
 - [ ] Batch 58: typing later
 - [ ] Batch 59: reactions later
@@ -155,3 +155,4 @@ Music-first home; no podcast/audiobook clutter.
 - 1.11.0-ui: player seek times 12sp, art full-width 320dp, title 22sp/artist 15sp, controls 48-56dp transparent, empty-chat visibility root-cause fix (ListView emptyView overrode GONE).
 - 1.12.0-ui: scrollable Spotify home (mini-player+nav pinned), Jump back in 56dp tiles 2-per-row from recent plays, Trending now section, rows manual in scroll (list no longer squeezed to 2 rows).
 - 1.13.0-ui: onboarding logo 96dp, login show/hide password, autofill hints, IME next/done, loading disable, error 14sp, accessibility descriptions nav/mini controls.
+- 1.14.0-ui: sampled artwork decode (512px), error placeholder, keyboard adjustResize, chat time, send icon.
