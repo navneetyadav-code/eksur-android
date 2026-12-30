@@ -744,7 +744,7 @@ class MainActivity : Activity() {
         nowPlaying.text = if (meta?.title != null) {
             "${meta.title} — ${meta.artist ?: ""}"
         } else "Nothing playing"
-        playPause.text = if (c.isPlaying) "⏸ Pause" else "▶ Play"
+        playPause.text = if (c.isPlaying) "⏸" else "▶"
     }
 
     private fun requestNotificationPermission() {
